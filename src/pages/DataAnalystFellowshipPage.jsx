@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import {
-  ArrowRight, Award, BookOpen, Briefcase, Calendar, Check,
-  Rocket, ShieldCheck, Tag, Target, User, Users
+  ArrowRight, Award, BookOpen, Briefcase, Calendar, Check, CheckCircle2,
+  Loader2, Mail, Rocket, ShieldCheck, Tag, Target, User, Users, X
 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
@@ -626,6 +626,65 @@ export default function DataAnalystFellowshipPage() {
   const [userPlan, setUserPlan] = useState("free");
   const [purchasedFellowships, setPurchasedFellowships] = useState([]);
 
+  // Waitlist Modal State (when cohorts are full)
+  const [waitlistModalOpen, setWaitlistModalOpen] = useState(false);
+  const [waitlistEmail, setWaitlistEmail] = useState("");
+  const [waitlistSubmitting, setWaitlistSubmitting] = useState(false);
+  const [waitlistError, setWaitlistError] = useState("");
+  const [waitlistSuccessMsg, setWaitlistSuccessMsg] = useState("");
+
+  useEffect(() => {
+    const userEmail = user?.primaryEmailAddress?.emailAddress || user?.emailAddresses?.[0]?.emailAddress || "";
+    if (userEmail && !waitlistEmail) {
+      setWaitlistEmail(userEmail);
+    }
+  }, [user, waitlistEmail]);
+
+  const handleJoinWaitlist = async (e) => {
+    e.preventDefault();
+    const cleanEmail = waitlistEmail.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setWaitlistError("Please enter a valid email address.");
+      return;
+    }
+
+    setWaitlistSubmitting(true);
+    setWaitlistError("");
+    setWaitlistSuccessMsg("");
+
+    try {
+      const backendUrl =
+        import.meta.env.VITE_API_URL ||
+        import.meta.env.VITE_BACKEND_URL ||
+        import.meta.env.VITE_API_BASE_URL ||
+        "https://server.datasenseai.com";
+
+      const res = await fetch(`${backendUrl}/careersense/fellowship/waitlist`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: cleanEmail,
+          programId,
+          trackName: track.name,
+          clerkUserId: user?.id || ""
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || "Failed to join the waitlist.");
+      }
+
+      setWaitlistSuccessMsg(
+        data.message || "You're on the waitlist! We'll notify you as soon as new spots open."
+      );
+    } catch (err) {
+      setWaitlistError(err.message || "Something went wrong. Please try again.");
+    } finally {
+      setWaitlistSubmitting(false);
+    }
+  };
+
   useEffect(() => {
     if (!user?.id) return;
     const fetchSubStatus = async () => {
@@ -735,7 +794,7 @@ export default function DataAnalystFellowshipPage() {
               </div>
 
               {/* Program fee */}
-              <div className="mt-5 flex w-full max-w-[290px] items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50/90 px-4 py-3 shadow-[0_6px_16px_rgba(5,150,105,0.07)]">
+              {/* <div className="mt-5 flex w-full max-w-[290px] items-center gap-3 rounded-xl border border-emerald-300 bg-emerald-50/90 px-4 py-3 shadow-[0_6px_16px_rgba(5,150,105,0.07)]">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
                   <Tag size={20} strokeWidth={2.2} />
                 </span>
@@ -747,16 +806,38 @@ export default function DataAnalystFellowshipPage() {
                     {isPurchased ? "Enrolled" : "₹2,000"}
                   </span>
                 </span>
-              </div>
+              </div> */}
 
               {/* Action Buttons */}
               <div className="mt-5 grid max-w-[500px] gap-3 sm:grid-cols-2">
+                {/* Original direct apply link preserved (commented out while cohort is full):
                 <Link
                   to={ctaLink}
                   className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-5 text-sm font-black text-white shadow-[0_9px_22px_rgba(37,105,237,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1577EE] active:translate-y-0"
                 >
                   {heroCtaText} <ArrowRight size={16} />
                 </Link>
+                */}
+                {isPurchased ? (
+                  <Link
+                    to={ctaLink}
+                    className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-5 text-sm font-black text-white shadow-[0_9px_22px_rgba(37,105,237,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1577EE] active:translate-y-0"
+                  >
+                    {heroCtaText} <ArrowRight size={16} />
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setWaitlistError("");
+                      setWaitlistSuccessMsg("");
+                      setWaitlistModalOpen(true);
+                    }}
+                    className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-5 text-sm font-black text-white shadow-[0_9px_22px_rgba(37,105,237,0.18)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1577EE] active:translate-y-0 cursor-pointer"
+                  >
+                    {heroCtaText} <ArrowRight size={16} />
+                  </button>
+                )}
                 <a
                   href="#learn-build"
                   className="inline-flex min-h-[50px] items-center justify-center rounded-xl border border-blue-100 bg-white px-5 text-sm font-black text-[#111a35] shadow-[0_8px_18px_rgba(7,27,73,0.07)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1577EE] active:translate-y-0"
@@ -956,12 +1037,34 @@ export default function DataAnalystFellowshipPage() {
                 </p>
 
                 <div className="mt-5">
+                  {/* Original direct apply link preserved (commented out while cohort is full):
                   <Link
                     to={ctaLink}
                     className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-8 text-sm font-black text-white shadow-[0_12px_28px_rgba(37,105,237,0.24)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0"
                   >
                     {bannerCtaText} <ArrowRight size={16} />
                   </Link>
+                  */}
+                  {isPurchased ? (
+                    <Link
+                      to={ctaLink}
+                      className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-8 text-sm font-black text-white shadow-[0_12px_28px_rgba(37,105,237,0.24)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0"
+                    >
+                      {bannerCtaText} <ArrowRight size={16} />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setWaitlistError("");
+                        setWaitlistSuccessMsg("");
+                        setWaitlistModalOpen(true);
+                      }}
+                      className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-8 text-sm font-black text-white shadow-[0_12px_28px_rgba(37,105,237,0.24)] transition duration-200 hover:-translate-y-0.5 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white active:translate-y-0 cursor-pointer"
+                    >
+                      {bannerCtaText} <ArrowRight size={16} />
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1027,13 +1130,128 @@ export default function DataAnalystFellowshipPage() {
         <div className="mx-auto flex max-w-[1260px] items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white/20 bg-gradient-to-r from-[#071B49] via-[#0b376f] to-[#1577EE] px-4 py-3 text-white shadow-2xl sm:px-6">
           <div className="min-w-0">
             <p className="truncate text-sm font-black sm:text-base">{isPurchased ? `${track.name} Active Fellowship` : `Start your ${track.name} Fellowship`}</p>
+            {/* Original fee subtext preserved (commented out while cohort is full):
             <p className="mt-0.5 hidden text-[11px] font-semibold text-white/80 sm:block">{isPurchased ? "Access your projects & assignments" : "3 months · 20 projects · One-time fee ₹2,000"}</p>
+            */}
+            <p className="mt-0.5 hidden text-[11px] font-semibold text-white/80 sm:block">{isPurchased ? "Access your projects & assignments" : "3 months · 20 projects"}</p>
           </div>
+          {/* Original direct apply link preserved (commented out while cohort is full):
           <Link to={ctaLink} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-5 text-xs font-black text-white shadow-md transition duration-200 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-7 sm:text-sm">
             {stickyCtaText} <ArrowRight size={16} />
           </Link>
+          */}
+          {isPurchased ? (
+            <Link to={ctaLink} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-5 text-xs font-black text-white shadow-md transition duration-200 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-7 sm:text-sm">
+              {stickyCtaText} <ArrowRight size={16} />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setWaitlistError("");
+                setWaitlistSuccessMsg("");
+                setWaitlistModalOpen(true);
+              }}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] px-5 text-xs font-black text-white shadow-md transition duration-200 hover:brightness-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-7 sm:text-sm cursor-pointer"
+            >
+              {stickyCtaText} <ArrowRight size={16} />
+            </button>
+          )}
         </div>
       </aside>
+
+      {/* Fellowship Waitlist Popup Modal */}
+      {waitlistModalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/65 backdrop-blur-xs p-4"
+          onClick={() => setWaitlistModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 sm:p-7 shadow-2xl space-y-5 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setWaitlistModalOpen(false)}
+              aria-label="Close waitlist modal"
+              className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="space-y-2 pr-6">
+              <span className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-800">
+                Positions Currently Filled
+              </span>
+              <h3 className="text-xl font-black text-[#071B49] tracking-tight">
+                {track.name} — Hiring Waitlist
+              </h3>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                All {track.name} roles are currently filled and we are not actively hiring at the moment. New openings will be available soon—add your email to our talent waitlist below to be notified first when hiring reopens.
+              </p>
+            </div>
+
+            {waitlistSuccessMsg ? (
+              <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center space-y-2">
+                <CheckCircle2 size={28} className="mx-auto text-emerald-600" />
+                <p className="text-sm font-bold text-emerald-900">{waitlistSuccessMsg}</p>
+                <button
+                  type="button"
+                  onClick={() => setWaitlistModalOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center rounded-xl bg-[#071B49] px-5 py-2 text-xs font-bold text-white hover:bg-slate-800 transition cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleJoinWaitlist} className="space-y-3.5">
+                <div>
+                  <label htmlFor="fellowship-waitlist-email" className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Email Address
+                  </label>
+                  <div className="relative">
+                    <Mail size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <input
+                      id="fellowship-waitlist-email"
+                      type="email"
+                      required
+                      value={waitlistEmail}
+                      onChange={(e) => {
+                        setWaitlistEmail(e.target.value);
+                        if (waitlistError) setWaitlistError("");
+                      }}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:bg-white focus:border-[#1577EE] focus:outline-none focus:ring-2 focus:ring-[#1577EE]/20"
+                    />
+                  </div>
+                </div>
+
+                {waitlistError && (
+                  <p className="text-xs font-semibold text-rose-600">{waitlistError}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={waitlistSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#12bdd0] via-[#18bfa6] to-[#2869ed] py-3 px-5 text-sm font-black text-white shadow-md hover:brightness-105 disabled:opacity-60 transition cursor-pointer"
+                >
+                  {waitlistSubmitting ? (
+                    <>
+                      <Loader2 size={16} className="animate-spin" />
+                      <span>Joining Waitlist...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>Join Waitlist</span>
+                      <ArrowRight size={16} />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
