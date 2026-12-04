@@ -97,6 +97,7 @@ function StatusPill({ children, tone = "blue" }) {
     blue: "border-blue-200 bg-blue-50 text-blue-700",
     green: "border-emerald-200 bg-emerald-50 text-emerald-700",
     amber: "border-amber-200 bg-amber-50 text-amber-800",
+    rose: "border-rose-200 bg-rose-50 text-rose-700",
     slate: "border-slate-200 bg-slate-50 text-slate-600",
   };
   return <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] ${tones[tone]}`}>{children}</span>;
@@ -513,7 +514,7 @@ export function FellowshipAssignmentWorkspace({
         <header className="px-5 py-6 sm:px-8 sm:py-7">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: program.soft, color: program.accent }}><ProgramIcon program={program} size={20} /></span><div><p className="text-[9px] font-black uppercase tracking-[0.16em]" style={{ color: program.accent }}>{program.name}</p><h2 className="mt-0.5 text-lg font-black text-[#092f62]">{itemLabel} brief</h2></div></div>
-            <StatusPill tone={record.status === "passed" ? "green" : record.status === "under_review" ? "amber" : "blue"}>{record.status.replace("_", " ")}</StatusPill>
+            <StatusPill tone={record.status === "passed" ? "green" : record.status === "failed" ? "rose" : record.status === "under_review" ? "amber" : "blue"}>{record.status.replace("_", " ")}</StatusPill>
           </div>
           <div className="mt-5 rounded-2xl bg-[#f6f9fc] px-5 py-4 sm:px-6"><p className="text-sm font-semibold leading-7 text-slate-600">{project.summary}</p></div>
           <dl className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -557,7 +558,7 @@ export function FellowshipAssignmentDetails({ project, program, record, onBack, 
       <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-slate-700 shadow-sm hover:bg-slate-50"><ArrowLeft size={17} /> Back to {itemLabel.toLowerCase()}s</button>
       <section className="mt-5 overflow-hidden rounded-[26px] border border-[#dce7f0] bg-white shadow-[0_16px_46px_rgba(15,45,85,0.07)]">
         <header className="px-5 py-7 sm:px-9 sm:py-8">
-          <div className="flex flex-wrap items-start justify-between gap-4"><div className="flex flex-wrap gap-2"><StatusPill tone="blue">{itemLabel} {project.id}</StatusPill><StatusPill tone="slate">{project.timeline || `Week ${project.week}, Day 1–7`}</StatusPill></div><StatusPill tone={status === "passed" ? "green" : status === "under_review" ? "amber" : "blue"}>{status.replace("_", " ")}</StatusPill></div>
+          <div className="flex flex-wrap items-start justify-between gap-4"><div className="flex flex-wrap gap-2"><StatusPill tone="blue">{itemLabel} {project.id}</StatusPill><StatusPill tone="slate">{project.timeline || `Week ${project.week}, Day 1–7`}</StatusPill></div><StatusPill tone={status === "passed" ? "green" : status === "failed" ? "rose" : status === "under_review" ? "amber" : "blue"}>{status.replace("_", " ")}</StatusPill></div>
           <div className="mt-5 flex items-start gap-4"><span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl" style={{ background: program.soft, color: program.accent }}><ProgramIcon program={program} size={22} /></span><div><p className="text-[9px] font-black uppercase tracking-[0.16em]" style={{ color: program.accent }}>{programDescriptor}</p><h2 className="mt-1 max-w-4xl text-2xl font-black tracking-[-0.03em] text-[#092f62] sm:text-3xl">{project.title}</h2></div></div>
           <div className="mt-6 rounded-2xl bg-[#f6f9fc] p-5"><p className="text-[9px] font-black uppercase tracking-[0.15em] text-cyan-700">{itemLabel} mission</p><p className="mt-2 max-w-5xl text-sm font-semibold leading-7 text-slate-600">{project.mission || project.summary}</p></div>
         </header>
@@ -582,7 +583,7 @@ export function FellowshipAssignmentDetails({ project, program, record, onBack, 
 
         {project.specialNote && <div className="border-t border-amber-200 bg-amber-50 px-5 py-4 sm:px-8"><div className="flex items-start gap-3"><AlertCircle size={17} className="mt-0.5 shrink-0 text-amber-700" /><div><p className="text-[9px] font-black uppercase tracking-[0.13em] text-amber-700">Important project note</p><p className="mt-1 text-xs font-semibold leading-5 text-amber-900">{project.specialNote}</p></div></div></div>}
 
-        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8"><p className="text-xs font-bold text-slate-500">Complete every required deliverable before submitting for mentor review.</p><button type="button" onClick={onBegin} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-black text-white transition hover:bg-blue-700"><Rocket size={17} /> {status === "available" ? `Begin ${itemLabel.toLowerCase()}` : status === "passed" ? `Review completed ${itemLabel.toLowerCase()}` : `Continue ${itemLabel.toLowerCase()}`}</button></footer>
+        <footer className="flex flex-col gap-3 border-t border-slate-200 bg-white px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8"><p className="text-xs font-bold text-slate-500">Complete every required deliverable before submitting for mentor review.</p><button type="button" onClick={onBegin} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 text-sm font-black text-white transition hover:bg-blue-700"><Rocket size={17} /> {status === "available" ? `Begin ${itemLabel.toLowerCase()}` : status === "passed" ? `Review completed ${itemLabel.toLowerCase()}` : status === "failed" ? `Reattempt ${itemLabel.toLowerCase()}` : `Continue ${itemLabel.toLowerCase()}`}</button></footer>
       </section>
     </div>
   );

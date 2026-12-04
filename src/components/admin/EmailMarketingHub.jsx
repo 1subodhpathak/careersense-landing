@@ -2241,7 +2241,7 @@ export default function EmailMarketingHub({ candidates = [], adminEmail = "" }) 
                 title="Real-Time Email Preview"
                 srcDoc={livePreviewHtml}
                 className="w-full h-[580px] rounded-lg border border-slate-200 bg-white shadow-inner"
-                sandbox="allow-same-origin allow-popups"
+                sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
               />
             </div>
           </div>

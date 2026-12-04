@@ -26,6 +26,7 @@ import EmailMarketingHub from "../components/admin/EmailMarketingHub";
 import AutomationsHub from "../components/admin/AutomationsHub";
 import CouponManagerHub from "../components/admin/CouponManagerHub";
 import ResumeExtractionHub from "../components/admin/ResumeExtractionHub";
+import VisitorLogsHub from "../components/admin/VisitorLogsHub";
 import CandidateDossierDrawer from "../components/admin/CandidateDossierDrawer";
 import TokenGrantModal from "../components/admin/TokenGrantModal";
 
@@ -181,6 +182,7 @@ export default function AdminDashboardPage() {
                   {activeTab === "analytics" && "Platform & Tool Usage Analytics"}
                   {activeTab === "email-marketing" && "Email Marketing & Campaigns Hub"}
                   {activeTab === "resume-extraction" && "Resume Extraction & Lead CSV Builder"}
+                  {activeTab === "visitor-logs" && "Registered Visitor & Page Journey Logs"}
                 </h1>
                 <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold uppercase hidden sm:inline-flex">
                   Live Operations
@@ -194,6 +196,7 @@ export default function AdminDashboardPage() {
                 {activeTab === "analytics" && "Cross-platform intelligence node for ATS scan volume, AI token burn rates, top consumers, and tool metrics."}
                 {activeTab === "email-marketing" && "Broadcast branded email campaigns to platform candidates, imported CSVs, or custom email lists via Resend."}
                 {activeTab === "resume-extraction" && "Upload external resumes to a dedicated S3 vault and extract Name, Email & CRM-formatted Phone Numbers for CSV export."}
+                {activeTab === "visitor-logs" && "Track exact pages visited by registered users across CareerSense, ATS, Cover Letter, Resume Builder, and Certifi."}
               </p>
             </div>
           </div>
@@ -272,6 +275,11 @@ export default function AdminDashboardPage() {
           {/* Module 9: Resume Extraction Hub */}
           {activeTab === "resume-extraction" && (
             <ResumeExtractionHub adminEmail={userEmail} />
+          )}
+
+          {/* Module 10: Cross-Site Visitor & Page Logs */}
+          {activeTab === "visitor-logs" && (
+            <VisitorLogsHub adminEmail={userEmail} />
           )}
         </div>
       </section>

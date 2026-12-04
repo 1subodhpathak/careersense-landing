@@ -17,7 +17,8 @@ import {
   Briefcase,
   Mail,
   Clock,
-  Tag
+  Tag,
+  Activity
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CSLogo from "../../Assets/CSlogo.png";
@@ -101,6 +102,15 @@ const navItems = [
     icon: FileCheck2,
     badge: "New",
     badgeClass: "bg-cyan-50 text-cyan-700 border border-cyan-200",
+    disabled: false
+  },
+  {
+    id: "visitor-logs",
+    label: "Visitor & Page Logs",
+    description: "Cross-site user journeys",
+    icon: Activity,
+    badge: "Live",
+    badgeClass: "bg-teal-50 text-teal-700 border border-teal-200",
     disabled: false
   }
 ];

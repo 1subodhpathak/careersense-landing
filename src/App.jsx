@@ -1,24 +1,34 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
 import HomePage from "./pages/HomePage";
-import DashboardPage from "./pages/DashboardPage";
-import ServicePlaceholderPage from "./pages/ServicePlaceholderPage";
-import CareerAssessment from "./pages/CareerAssessment";
-import CareerGpsPage from "./pages/CareerGpsPage";
-import PublicProfilePage from "./pages/PublicProfilePage";
-import LinkedInOptimizerPage from "./pages/LinkedInOptimizerPage";
-import ELearningPage from "./pages/ELearningPage";
-import EbookReaderPage from "./pages/EbookReaderPage";
-import PartnerProgramPage from "./pages/PartnerProgramPage";
-import DataAnalystFellowshipPage from "./pages/DataAnalystFellowshipPage";
-import FellowshipApplicationPage from "./pages/FellowshipApplicationPage";
-import PartnerApplicationPage from "./pages/PartnerApplicationPage";
-import PricingPage from "./pages/PricingPage";
-import CartPage from "./pages/CartPage";
-import AdminDashboardPage from "./pages/AdminDashboardPage";
-import UnsubscribePage from "./pages/UnsubscribePage";
 import WelcomeTokensModal from "./components/common/WelcomeTokensModal";
+import PageVisitTracker from "./components/common/PageVisitTracker";
+
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const ServicePlaceholderPage = lazy(() => import("./pages/ServicePlaceholderPage"));
+const CareerAssessment = lazy(() => import("./pages/CareerAssessment"));
+const CareerGpsPage = lazy(() => import("./pages/CareerGpsPage"));
+const PublicProfilePage = lazy(() => import("./pages/PublicProfilePage"));
+const LinkedInOptimizerPage = lazy(() => import("./pages/LinkedInOptimizerPage"));
+const ELearningPage = lazy(() => import("./pages/ELearningPage"));
+const EbookReaderPage = lazy(() => import("./pages/EbookReaderPage"));
+const PartnerProgramPage = lazy(() => import("./pages/PartnerProgramPage"));
+const DataAnalystFellowshipPage = lazy(() => import("./pages/DataAnalystFellowshipPage"));
+const FellowshipApplicationPage = lazy(() => import("./pages/FellowshipApplicationPage"));
+const PartnerApplicationPage = lazy(() => import("./pages/PartnerApplicationPage"));
+const PricingPage = lazy(() => import("./pages/PricingPage"));
+const CartPage = lazy(() => import("./pages/CartPage"));
+const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
+const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="h-9 w-9 animate-spin rounded-full border-[3.5px] border-slate-200 border-t-sky-600" />
+    </div>
+  );
+}
 
 function ProtectedRoute({ children }) {
   return (
@@ -41,8 +51,10 @@ function ExternalRedirect({ url }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <PageVisitTracker site="careersense" />
       <WelcomeTokensModal />
-      <Routes>
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/cart" element={<CartPage />} />
@@ -109,7 +121,8 @@ export default function App() {
         <Route path="/ats-checker" element={<ExternalRedirect url="https://ats.careersenseai.com/" />} />
         <Route path="/interview-simulator" element={<ServicePlaceholderPage />} />
         <Route path="/skill-certification" element={<ExternalRedirect url="https://certifi.careersenseai.com/" />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
