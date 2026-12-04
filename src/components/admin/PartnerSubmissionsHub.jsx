@@ -54,15 +54,8 @@ export default function PartnerSubmissionsHub({ adminEmail }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedPhase, setSelectedPhase] = useState("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
-  const [evaluatingSub, setEvaluatingSub] = useState(null);
   const [selectedDossierSub, setSelectedDossierSub] = useState(null);
   const [copiedPhone, setCopiedPhone] = useState(null);
-
-  // Evaluation Form State
-  const [evalStatus, setEvalStatus] = useState("reviewed");
-  const [evalScore, setEvalScore] = useState(90);
-  const [evalFeedback, setEvalFeedback] = useState("");
-  const [savingEvaluation, setSavingEvaluation] = useState(false);
 
   const fetchPartnerSubmissions = useCallback(async () => {
     setLoading(true);
@@ -92,19 +85,9 @@ export default function PartnerSubmissionsHub({ adminEmail }) {
     fetchPartnerSubmissions();
   }, [fetchPartnerSubmissions]);
 
-  // Open Evaluation Modal
-  const handleOpenEvaluation = (sub) => {
-    setEvaluatingSub(sub);
-    setEvalStatus(sub.status === "submitted" ? "reviewed" : sub.status || "reviewed");
-    setEvalScore(sub.score || 90);
-    setEvalFeedback(sub.feedback || "");
-  };
-
-  // Save Evaluation
-  const handleSaveEvaluation = async (e) => {
-    e.preventDefault();
-    if (!evaluatingSub) return;
-    setSavingEvaluation(true);
+  // Save Evaluation from Dossier Evaluate Tab
+  const handleSaveEvaluation = async (submissionId, payload) => {
+    if (!submissionId) return false;
 
     try {
       const apiBase =
@@ -114,38 +97,41 @@ export default function PartnerSubmissionsHub({ adminEmail }) {
         "https://server.datasenseai.com";
 
       const res = await fetch(
-        `${apiBase}/careersense/admin/partner/submissions/${evaluatingSub._id}/evaluate`,
+        `${apiBase}/careersense/admin/partner/submissions/${submissionId}/evaluate`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "x-admin-email": adminEmail
           },
-          body: JSON.stringify({
-            status: evalStatus,
-            score: evalScore,
-            feedback: evalFeedback
-          })
+          body: JSON.stringify(payload)
         }
       );
 
       const data = await res.json();
       if (data.success) {
-        setEvaluatingSub(null);
+        setSelectedDossierSub((prev) =>
+          prev && prev._id === submissionId
+            ? {
+                ...prev,
+                status: payload.status,
+                score: payload.score,
+                criteriaScores: payload.criteriaScores,
+                feedback: payload.feedback
+              }
+            : prev
+        );
         fetchPartnerSubmissions();
+        return true;
       } else {
         alert(data.message || "Failed to save partner evaluation.");
+        return false;
       }
     } catch (err) {
       console.error("Save evaluation error:", err);
       alert("An error occurred while saving evaluation.");
-    } finally {
-      setSavingEvaluation(false);
+      return false;
     }
-  };
-
-  const handleApplyTemplate = (text) => {
-    setEvalFeedback((prev) => (prev ? `${prev} ${text}` : text));
   };
 
   const handleCopyPhone = (phone, e) => {
@@ -593,19 +579,10 @@ export default function PartnerSubmissionsHub({ adminEmail }) {
                             type="button"
                             onClick={() => setSelectedDossierSub(sub)}
                             className="inline-flex items-center gap-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1.5 text-xs font-bold transition shadow-2xs cursor-pointer"
-                            title="Open Evidence Dossier"
+                            title="Open Evidence Dossier & Evaluate"
                           >
                             <FileText size={12} className="text-slate-500" />
-                            <span className="hidden sm:inline">Dossier</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEvaluation(sub)}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 hover:bg-amber-600 text-amber-800 hover:text-white border border-amber-200 hover:border-amber-600 px-3 py-1.5 text-xs font-bold transition shadow-2xs active:scale-95 cursor-pointer"
-                          >
-                            <Award size={13} />
-                            <span>Evaluate</span>
+                            <span>Dossier</span>
                           </button>
                         </div>
                       </td>
@@ -618,223 +595,15 @@ export default function PartnerSubmissionsHub({ adminEmail }) {
         </div>
       </div>
 
-      {/* Submission Evidence Drawer */}
+      {/* Submission Evidence Drawer (includes inline Evaluate tab) */}
       <SubmissionEvidenceDrawer
         isOpen={!!selectedDossierSub}
         onClose={() => setSelectedDossierSub(null)}
         submission={selectedDossierSub}
         type="partner"
-        onOpenEvaluation={handleOpenEvaluation}
+        onSaveEvaluation={handleSaveEvaluation}
         adminEmail={adminEmail}
       />
-
-      {/* Interactive Partner Evaluation Modal */}
-      {evaluatingSub && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-          <div className="relative w-full max-w-2xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto">
-            {/* Header */}
-            <div className="flex items-start justify-between border-b border-slate-100 pb-4">
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="rounded-md bg-amber-50 text-amber-800 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider border border-amber-200">
-                    Partner Evaluation Node
-                  </span>
-                  <span className="text-xs text-slate-400 font-medium">
-                    Week {evaluatingSub.assignmentId} • Phase {evaluatingSub.phaseId}
-                  </span>
-                </div>
-                <h3 className="mt-1 text-lg font-bold text-slate-900">
-                  {evaluatingSub.title}
-                </h3>
-                <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Partner:{" "}
-                  <span className="font-bold text-slate-800">
-                    {evaluatingSub.candidateName}
-                  </span>{" "}
-                  ({evaluatingSub.candidateEmail})
-                </p>
-              </div>
-
-              <button
-                onClick={() => setEvaluatingSub(null)}
-                className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition cursor-pointer"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            {/* Evidence & Submission Details */}
-            <div className="my-4 rounded-2xl bg-slate-50 p-4 border border-slate-200/80 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                Partner Deliverables & Attached Evidence
-              </h4>
-
-              {/* Links */}
-              {evaluatingSub.links && evaluatingSub.links.length > 0 && (
-                <div>
-                  <div className="text-[11px] font-bold text-slate-500 mb-1">Submitted URLs:</div>
-                  <div className="flex flex-wrap gap-2">
-                    {evaluatingSub.links.map((link, i) => (
-                      <a
-                        key={i}
-                        href={link.startsWith("http") ? link : `https://${link}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800 bg-white border border-amber-200 px-3 py-1.5 rounded-xl hover:bg-amber-50"
-                      >
-                        <Globe size={13} />
-                        <span>{link}</span>
-                        <ExternalLink size={11} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Files */}
-              {evaluatingSub.files && evaluatingSub.files.length > 0 && (
-                <div>
-                  <div className="text-[11px] font-bold text-slate-500 mb-1">Attached Files:</div>
-                  <div className="flex flex-wrap gap-2">
-                    {evaluatingSub.files.map((f, i) => (
-                      <a
-                        key={i}
-                        href={f.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-white border border-slate-200 px-3 py-1.5 rounded-xl hover:bg-slate-100"
-                      >
-                        <FileText size={13} />
-                        <span>{f.name}</span>
-                        <Download size={11} />
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Notes */}
-              {evaluatingSub.notes && (
-                <div>
-                  <div className="text-[11px] font-bold text-slate-500 mb-1">Partner Notes:</div>
-                  <div className="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200 font-sans whitespace-pre-wrap">
-                    {evaluatingSub.notes}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleSaveEvaluation} className="space-y-5">
-              {/* Status & Numerical Score */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Evaluation Verdict
-                  </label>
-                  <select
-                    value={evalStatus}
-                    onChange={(e) => setEvalStatus(e.target.value)}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 focus:border-amber-500 focus:outline-hidden cursor-pointer"
-                  >
-                    <option value="reviewed">✅ Reviewed & Approved</option>
-                    <option value="in_progress">⏳ Request Revision / In Progress</option>
-                    <option value="submitted">📥 Keep Submitted</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Numerical Score (/100)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="100"
-                    value={evalScore}
-                    onChange={(e) => setEvalScore(Number(e.target.value))}
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-slate-900 focus:border-amber-500 focus:outline-hidden"
-                  />
-                </div>
-              </div>
-
-              {/* Feedback */}
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Founder / Mentor Review Feedback
-                </label>
-                <textarea
-                  rows={3}
-                  value={evalFeedback}
-                  onChange={(e) => setEvalFeedback(e.target.value)}
-                  placeholder="Provide tactical feedback on this partner milestone..."
-                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-amber-500 focus:outline-hidden"
-                />
-
-                {/* Quick Templates */}
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleApplyTemplate(
-                        "Exceptional startup research and actionable business insights. Great execution!"
-                      )
-                    }
-                    className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 transition cursor-pointer"
-                  >
-                    + Great execution
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleApplyTemplate(
-                        "Please strengthen the quantitative evidence and attach supporting screenshots/data."
-                      )
-                    }
-                    className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 transition cursor-pointer"
-                  >
-                    + Need more data
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleApplyTemplate(
-                        "Strong founder-level thinking with clear prioritization and trade-off analysis."
-                      )
-                    }
-                    className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 transition cursor-pointer"
-                  >
-                    + Founder thinking
-                  </button>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex items-center justify-end gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setEvaluatingSub(null)}
-                  className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={savingEvaluation}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
-                >
-                  {savingEvaluation ? (
-                    <RefreshCw size={14} className="animate-spin" />
-                  ) : (
-                    <Check size={14} />
-                  )}
-                  <span>Publish Partner Verdict</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

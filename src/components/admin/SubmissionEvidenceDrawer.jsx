@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   X,
   User,
@@ -24,8 +24,10 @@ import {
   BookOpen,
   ArrowRight,
   ShieldCheck,
-  Send
+  Send,
+  RefreshCw
 } from "lucide-react";
+import { partnerAssignments, partnerEvaluation } from "../../data/partnerAssignments";
 
 export default function SubmissionEvidenceDrawer({
   isOpen,
@@ -33,13 +35,126 @@ export default function SubmissionEvidenceDrawer({
   submission,
   type = "partner", // "partner" | "fellowship"
   onOpenEvaluation,
+  onSaveEvaluation,
   adminEmail
 }) {
-  if (!isOpen || !submission) return null;
-
   const [activeTab, setActiveTab] = useState("all");
   const [copiedPhone, setCopiedPhone] = useState(false);
   const [copiedLink, setCopiedLink] = useState(null);
+
+  // Partner inline evaluation state
+  const [evalStatus, setEvalStatus] = useState("reviewed");
+  const [selectedCriterion, setSelectedCriterion] = useState("");
+  const [criteriaScores, setCriteriaScores] = useState({});
+  const [marksWarning, setMarksWarning] = useState("");
+  const [evalFeedback, setEvalFeedback] = useState("");
+  const [savingEval, setSavingEval] = useState(false);
+  const [evalSavedMsg, setEvalSavedMsg] = useState("");
+
+  const rubricCriteria = useMemo(() => {
+    if (type !== "partner" || !submission) return [];
+    const def = partnerAssignments.find((a) => a.id === Number(submission.assignmentId));
+    return def?.evaluation?.length ? def.evaluation : partnerEvaluation;
+  }, [type, submission]);
+
+  useEffect(() => {
+    if (!isOpen || !submission) return;
+    setActiveTab("all");
+    setMarksWarning("");
+    setEvalSavedMsg("");
+
+    if (type === "partner") {
+      setEvalStatus(
+        submission.status === "submitted" ? "reviewed" : submission.status || "reviewed"
+      );
+      setEvalFeedback(submission.feedback || "");
+
+      const initialScores = {};
+      const existingMap =
+        submission.criteriaScores && typeof submission.criteriaScores === "object"
+          ? submission.criteriaScores
+          : null;
+
+      rubricCriteria.forEach((item) => {
+        if (existingMap && existingMap[item.criterion] !== undefined) {
+          const val = Number(existingMap[item.criterion]);
+          initialScores[item.criterion] = Number.isFinite(val)
+            ? Math.max(0, Math.min(item.weight, val))
+            : 0;
+        } else if (submission.score === 100) {
+          initialScores[item.criterion] = item.weight;
+        } else {
+          initialScores[item.criterion] = 0;
+        }
+      });
+
+      setCriteriaScores(initialScores);
+      if (rubricCriteria.length > 0) {
+        setSelectedCriterion(rubricCriteria[0].criterion);
+      }
+    }
+  }, [isOpen, submission?._id, type, rubricCriteria]);
+
+  if (!isOpen || !submission) return null;
+
+  const activeCriterionObj =
+    rubricCriteria.find((c) => c.criterion === selectedCriterion) || rubricCriteria[0] || null;
+  const maxMarksForSelected = activeCriterionObj ? activeCriterionObj.weight : 100;
+  const currentCriterionMark = activeCriterionObj
+    ? criteriaScores[activeCriterionObj.criterion] ?? 0
+    : 0;
+
+  const totalMax = rubricCriteria.reduce((sum, c) => sum + c.weight, 0) || 100;
+  const totalScore = rubricCriteria.reduce(
+    (sum, c) => sum + (Number(criteriaScores[c.criterion]) || 0),
+    0
+  );
+
+  const handleCriterionMarkChange = (criterionName, maxWeight, rawValue) => {
+    if (rawValue === "") {
+      setMarksWarning("");
+      setCriteriaScores((prev) => ({ ...prev, [criterionName]: 0 }));
+      return;
+    }
+    const parsed = Number(rawValue);
+    if (!Number.isFinite(parsed)) return;
+
+    if (parsed > maxWeight) {
+      setMarksWarning(`Max marks for "${criterionName}" is ${maxWeight}.`);
+    } else if (parsed < 0) {
+      setMarksWarning("Marks cannot be negative.");
+    } else {
+      setMarksWarning("");
+    }
+
+    const clamped = Math.max(0, Math.min(maxWeight, parsed));
+    setCriteriaScores((prev) => ({ ...prev, [criterionName]: clamped }));
+  };
+
+  const handleApplyTemplate = (text) => {
+    setEvalFeedback((prev) => (prev ? `${prev} ${text}` : text));
+  };
+
+  const handlePartnerEvalSubmit = async (e) => {
+    e.preventDefault();
+    if (!onSaveEvaluation || savingEval) return;
+    setSavingEval(true);
+    setEvalSavedMsg("");
+    try {
+      const ok = await onSaveEvaluation(submission._id, {
+        status: evalStatus,
+        score: totalScore,
+        criteriaScores,
+        feedback: evalFeedback
+      });
+      if (ok) {
+        setEvalSavedMsg("Evaluation saved!");
+        setTimeout(() => setEvalSavedMsg(""), 2500);
+      }
+    } finally {
+      setSavingEval(false);
+    }
+  };
 
   // Extract clean links
   const links = (Array.isArray(submission.links) ? submission.links : [
@@ -244,6 +359,21 @@ export default function SubmissionEvidenceDrawer({
             <Paperclip size={14} />
             <span>Files & PDFs ({files.length})</span>
           </button>
+
+          {type === "partner" && (
+            <button
+              type="button"
+              onClick={() => setActiveTab("evaluate")}
+              className={`py-3 px-3 border-b-2 transition flex items-center gap-1.5 cursor-pointer ${
+                activeTab === "evaluate"
+                  ? "border-amber-600 text-amber-700"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <Award size={14} />
+              <span>Evaluate</span>
+            </button>
+          )}
         </div>
 
         {/* Drawer Body Scroll */}
@@ -424,9 +554,250 @@ export default function SubmissionEvidenceDrawer({
               )}
             </div>
           )}
+
+          {/* Partner Evaluation Tab */}
+          {type === "partner" && activeTab === "evaluate" && (
+            <form onSubmit={handlePartnerEvalSubmit} className="space-y-5">
+              {/* Legacy score notice if graded prior to rubric breakdown */}
+              {submission.score !== null &&
+                submission.score !== undefined &&
+                submission.score !== 100 &&
+                !submission.criteriaScores && (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2.5 text-xs text-amber-900">
+                    Previously graded at <span className="font-black">{submission.score}/100</span> without per-criterion breakdown. Enter marks per criterion below to update.
+                  </div>
+                )}
+
+              {/* Evaluation Status */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Submission Status
+                </label>
+                <select
+                  value={evalStatus}
+                  onChange={(e) => setEvalStatus(e.target.value)}
+                  className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 focus:border-amber-500 focus:outline-hidden cursor-pointer"
+                >
+                  <option value="reviewed">✅ Reviewed & Approved</option>
+                  <option value="in_progress">⏳ Request Revision / In Progress</option>
+                  <option value="submitted">📥 Keep Submitted</option>
+                </select>
+              </div>
+
+              {/* Evaluation Verdict (Criteria) & Marks Input */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Evaluation Verdict
+                  </label>
+                  <select
+                    value={activeCriterionObj?.criterion || ""}
+                    onChange={(e) => {
+                      setSelectedCriterion(e.target.value);
+                      setMarksWarning("");
+                    }}
+                    className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-800 focus:border-amber-500 focus:outline-hidden cursor-pointer"
+                  >
+                    {rubricCriteria.map((item) => (
+                      <option key={item.criterion} value={item.criterion}>
+                        {item.criterion} (Max {item.weight}%)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    Marks (0 – {maxMarksForSelected})
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min={0}
+                      max={maxMarksForSelected}
+                      step="1"
+                      value={currentCriterionMark}
+                      onChange={(e) =>
+                        activeCriterionObj &&
+                        handleCriterionMarkChange(
+                          activeCriterionObj.criterion,
+                          maxMarksForSelected,
+                          e.target.value
+                        )
+                      }
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white pl-3 pr-14 text-xs font-black text-slate-900 focus:border-amber-500 focus:outline-hidden"
+                    />
+                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">
+                      / {maxMarksForSelected}
+                    </span>
+                  </div>
+                  {marksWarning && (
+                    <p className="mt-1 text-[11px] font-semibold text-rose-600">{marksWarning}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Criterion Breakdown & Total Summation */}
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Assignment Scoring Breakdown (Click a criterion to score)
+                  </span>
+                  <span className="text-[11px] font-semibold text-slate-400">
+                    Pass threshold: 75%
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {rubricCriteria.map((item) => {
+                    const mark = Number(criteriaScores[item.criterion]) || 0;
+                    const isSelected = activeCriterionObj?.criterion === item.criterion;
+                    const pct = item.weight > 0 ? Math.round((mark / item.weight) * 100) : 0;
+
+                    return (
+                      <button
+                        key={item.criterion}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCriterion(item.criterion);
+                          setMarksWarning("");
+                        }}
+                        className={`w-full text-left rounded-xl border px-3 py-2.5 transition cursor-pointer ${
+                          isSelected
+                            ? "border-amber-400 bg-amber-50/70 shadow-2xs"
+                            : "border-slate-200 bg-white hover:border-slate-300"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-slate-800">{item.criterion}</span>
+                          <span className="font-black text-slate-900">
+                            {mark}{" "}
+                            <span className="font-semibold text-slate-400">/ {item.weight}</span>
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isSelected ? "bg-amber-500" : "bg-emerald-500"
+                            }`}
+                            style={{ width: `${Math.min(100, pct)}%` }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Total Summation */}
+                <div className="pt-3 border-t border-slate-200 flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-extrabold text-slate-900">
+                      Total Summation
+                    </div>
+                    <div className="text-[11px] text-slate-500">
+                      {totalScore >= 75
+                        ? "Meets minimum 75% pass requirement"
+                        : "Below minimum 75% pass requirement"}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                        totalScore >= 75
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}
+                    >
+                      {totalScore >= 75 ? "PASS" : "BELOW 75%"}
+                    </span>
+                    <div className="text-lg font-black text-slate-900">
+                      {totalScore}{" "}
+                      <span className="text-xs font-bold text-slate-400">/ {totalMax}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Founder / Mentor Review Feedback */}
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                  Founder / Mentor Review Feedback
+                </label>
+                <textarea
+                  rows={3}
+                  value={evalFeedback}
+                  onChange={(e) => setEvalFeedback(e.target.value)}
+                  placeholder="Provide tactical feedback on this partner milestone..."
+                  className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 placeholder:text-slate-400 focus:border-amber-500 focus:outline-hidden"
+                />
+
+                {/* Quick Templates */}
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleApplyTemplate(
+                        "Exceptional startup research and actionable business insights. Great execution!"
+                      )
+                    }
+                    className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 transition cursor-pointer"
+                  >
+                    + Great execution
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleApplyTemplate(
+                        "Please strengthen the quantitative evidence and attach supporting screenshots/data."
+                      )
+                    }
+                    className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 transition cursor-pointer"
+                  >
+                    + Need more data
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleApplyTemplate(
+                        "Strong founder-level thinking with clear prioritization and trade-off analysis."
+                      )
+                    }
+                    className="rounded-lg bg-slate-100 hover:bg-slate-200 px-2 py-1 text-[10px] font-semibold text-slate-700 transition cursor-pointer"
+                  >
+                    + Founder thinking
+                  </button>
+                </div>
+              </div>
+
+              {/* Save Action */}
+              <div className="flex items-center justify-between gap-3 pt-1">
+                {evalSavedMsg ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
+                    <CheckCircle2 size={14} />
+                    {evalSavedMsg}
+                  </span>
+                ) : (
+                  <span />
+                )}
+
+                <button
+                  type="submit"
+                  disabled={savingEval}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-5 py-2.5 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer disabled:opacity-50"
+                >
+                  {savingEval ? (
+                    <RefreshCw size={14} className="animate-spin" />
+                  ) : (
+                    <Check size={14} />
+                  )}
+                  <span>Publish Partner Verdict</span>
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
-        {/* Drawer Footer / Evaluation CTA */}
+        {/* Drawer Footer */}
         <div className="border-t border-slate-200 bg-slate-50/80 p-4 flex items-center justify-between gap-3">
           <div className="text-xs text-slate-500">
             Submitted on{" "}
@@ -441,18 +812,20 @@ export default function SubmissionEvidenceDrawer({
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              if (onOpenEvaluation) onOpenEvaluation(submission);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
-          >
-            <Award size={14} />
-            <span>Open Evaluation & Grading</span>
-            <ArrowRight size={13} />
-          </button>
+          {type !== "partner" && onOpenEvaluation && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenEvaluation(submission);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer"
+            >
+              <Award size={14} />
+              <span>Open Evaluation & Grading</span>
+              <ArrowRight size={13} />
+            </button>
+          )}
         </div>
       </div>
     </div>

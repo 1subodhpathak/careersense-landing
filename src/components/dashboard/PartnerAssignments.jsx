@@ -185,15 +185,24 @@ const phaseThemes = [
   },
 ];
 
-function statusLabel(status) {
+function statusLabel(status, score) {
+  if (status === "reviewed" && Number.isFinite(score)) {
+    return score >= 75 ? "Passed" : "Failed";
+  }
   return status === "in_progress"
     ? "In progress"
     : status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-function StatusPill({ status }) {
+function StatusPill({ status, score }) {
+  const isPassed = status === "reviewed" && Number.isFinite(score) && score >= 75;
+  const isFailed = status === "reviewed" && Number.isFinite(score) && score < 75;
   const cls =
-    status === "submitted"
+    isPassed
+      ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
+      : isFailed
+      ? "bg-rose-50 text-rose-700 ring-rose-200"
+      : status === "submitted"
       ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
       : status === "skipped"
       ? "bg-amber-50 text-amber-700 ring-amber-100"
@@ -205,7 +214,7 @@ function StatusPill({ status }) {
     <span
       className={`inline-flex items-center rounded-full px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.12em] ring-1 ring-inset ${cls}`}
     >
-      {statusLabel(status)}
+      {statusLabel(status, score)}
     </span>
   );
 }
@@ -288,43 +297,54 @@ export default function PartnerAssignments({
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.records) {
-          setRecords((current) => {
-            const merged = { ...current, ...data.records };
+          let localSnapshot = {};
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            localSnapshot = raw ? JSON.parse(raw) : {};
+          } catch {
+            localSnapshot = {};
+          }
 
-            // Check if any local submission needs to be pushed to backend
-            Object.entries(current).forEach(([idStr, rec]) => {
-              const id = parseInt(idStr, 10);
-              const cleanLinks = (Array.isArray(rec.links) ? rec.links : []).filter(Boolean);
-              if (rec.status === "submitted") {
-                fetch(`${apiBase}/careersense/partner/assignments/${id}/submit`, {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    "x-clerk-user-id": userId,
-                  },
-                  body: JSON.stringify({
-                    notes: rec.notes || "",
-                    links: cleanLinks,
-                    files: rec.files || [],
-                  }),
-                }).catch(() => {});
-              } else if (rec.files?.length || rec.notes || cleanLinks.length) {
-                fetch(`${apiBase}/careersense/partner/assignments/${id}/save`, {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "application/json",
-                    "x-clerk-user-id": userId,
-                  },
-                  body: JSON.stringify({
-                    notes: rec.notes || "",
-                    links: cleanLinks,
-                    files: rec.files || [],
-                  }),
-                }).catch(() => {});
-              }
-            });
+          setRecords((current) => ({ ...current, ...data.records }));
 
-            return merged;
+          // Only push local-only progress that hasn't already been submitted/reviewed on the server
+          Object.entries(localSnapshot).forEach(([idStr, rec]) => {
+            if (!rec || typeof rec !== "object") return;
+            const id = parseInt(idStr, 10);
+            const serverRec = data.records[idStr] || data.records[id];
+            const serverLocked =
+              serverRec?.status === "submitted" || serverRec?.status === "reviewed";
+
+            if (serverLocked) return;
+
+            const cleanLinks = (Array.isArray(rec.links) ? rec.links : []).filter(Boolean);
+            if (rec.status === "submitted") {
+              fetch(`${apiBase}/careersense/partner/assignments/${id}/submit`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-clerk-user-id": userId,
+                },
+                body: JSON.stringify({
+                  notes: rec.notes || "",
+                  links: cleanLinks,
+                  files: rec.files || [],
+                }),
+              }).catch(() => {});
+            } else if (!serverRec && (rec.files?.length || rec.notes || cleanLinks.length)) {
+              fetch(`${apiBase}/careersense/partner/assignments/${id}/save`, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "x-clerk-user-id": userId,
+                },
+                body: JSON.stringify({
+                  notes: rec.notes || "",
+                  links: cleanLinks,
+                  files: rec.files || [],
+                }),
+              }).catch(() => {});
+            }
           });
         }
       })
@@ -350,14 +370,14 @@ export default function PartnerAssignments({
     (completed / partnerAssignments.length) * 100
   );
 
-  const scored = Object.values(records).filter((r) =>
-    Number.isFinite(r.score)
+  const reviewedScored = Object.values(records).filter(
+    (r) => r.status === "reviewed" && Number.isFinite(r.score)
   );
+  const totalReviewedScore = reviewedScored.reduce((sum, r) => sum + r.score, 0);
+  const maxReviewedScore = reviewedScored.length * 100;
 
-  const averageScore = scored.length
-    ? Math.round(
-        scored.reduce((sum, r) => sum + r.score, 0) / scored.length
-      )
+  const averageScore = reviewedScored.length
+    ? Math.round(totalReviewedScore / reviewedScored.length)
     : null;
 
   const level = useMemo(
@@ -692,7 +712,7 @@ export default function PartnerAssignments({
               Mentor Score
             </div>
             <div className="mt-0.5 text-[18px] font-black leading-none text-[#07182f]">
-              {averageScore === null ? "--" : `${averageScore}/100`}
+              {reviewedScored.length === 0 ? "--" : `${totalReviewedScore}/${maxReviewedScore}`}
             </div>
           </div>
         </div>
@@ -984,7 +1004,7 @@ export default function PartnerAssignments({
                               </div>
                             </div>
 
-                            <StatusPill status={itemRecord.status} />
+                            <StatusPill status={itemRecord.status} score={itemRecord.score} />
                           </div>
 
                           <h3 className="mt-4 text-[15px] font-black leading-snug text-[#07182f]">
@@ -1014,23 +1034,36 @@ export default function PartnerAssignments({
                               >
                                 <Eye size={13} /> Details
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => unlockStatus.isUnlocked && begin(id)}
-                                disabled={!unlockStatus.isUnlocked}
-                                className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-[10px] font-black text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
-                                style={{
-                                  backgroundColor: theme.color,
-                                  boxShadow: `0 8px 18px ${theme.color}2e`,
-                                }}
-                              >
-                                <Rocket size={13} />{" "}
-                                {itemRecord.status === "in_progress"
+                              {(() => {
+                                const isReviewed = itemRecord.status === "reviewed";
+                                const isPassed = isReviewed && Number.isFinite(itemRecord.score) && itemRecord.score >= 75;
+                                const isFailed = isReviewed && Number.isFinite(itemRecord.score) && itemRecord.score < 75;
+                                const btnColor = isPassed ? "#059669" : isFailed ? "#e11d48" : theme.color;
+                                const btnLabel = isPassed
+                                  ? "Passed"
+                                  : isFailed
+                                  ? "Reattempt"
+                                  : itemRecord.status === "in_progress"
                                   ? "Continue"
                                   : itemRecord.status === "submitted"
                                   ? "Review"
-                                  : "Begin"}
-                              </button>
+                                  : "Begin";
+
+                                return (
+                                  <button
+                                    type="button"
+                                    onClick={() => unlockStatus.isUnlocked && begin(id)}
+                                    disabled={!unlockStatus.isUnlocked}
+                                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl text-[10px] font-black text-white shadow-sm transition hover:brightness-105 disabled:opacity-50"
+                                    style={{
+                                      backgroundColor: btnColor,
+                                      boxShadow: `0 8px 18px ${btnColor}2e`,
+                                    }}
+                                  >
+                                    {isPassed ? <CheckCircle2 size={13} /> : <Rocket size={13} />} {btnLabel}
+                                  </button>
+                                );
+                              })()}
                             </div>
                           </div>
                           </article>
@@ -1085,6 +1118,10 @@ export default function PartnerAssignments({
           ? "available"
           : record.status === "submitted"
           ? "under_review"
+          : record.status === "reviewed" && Number.isFinite(record.score)
+          ? record.score >= 75
+            ? "passed"
+            : "failed"
           : record.status,
     };
 
@@ -1284,6 +1321,10 @@ export default function PartnerAssignments({
           ? "available"
           : record.status === "submitted"
           ? "under_review"
+          : record.status === "reviewed" && Number.isFinite(record.score)
+          ? record.score >= 75
+            ? "passed"
+            : "failed"
           : record.status,
     };
     const patchSharedRecord = (patch) => {
