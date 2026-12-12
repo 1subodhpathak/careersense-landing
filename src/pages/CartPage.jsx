@@ -39,6 +39,12 @@ export default function CartPage() {
   const { user, isLoaded } = useUser();
   const { openSignIn } = useClerk();
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    const raf = requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   // Extract query parameters with smart fallbacks
   const initialPlan = searchParams.get("plan") || "intern";
   const initialTrack = searchParams.get("track") || "data-analyst";

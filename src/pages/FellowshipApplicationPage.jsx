@@ -69,8 +69,10 @@ export default function FellowshipApplicationPage() {
   );
 
   const [resume, setResume] = useState(null);
-  const [validationError, setValidationError] = useState(false);
+  const [validationError, setValidationError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPaidModal, setShowPaidModal] = useState(false);
+  const [decliningPaid, setDecliningPaid] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -134,19 +136,24 @@ export default function FellowshipApplicationPage() {
   const update = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    setValidationError(false);
+    setValidationError("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!event.currentTarget.checkValidity()) {
-      setValidationError(true);
+      setValidationError("Please complete all required fields before continuing.");
       event.currentTarget.reportValidity();
       return;
     }
 
-    setValidationError(false);
+    if (!resume) {
+      setValidationError("Please upload your resume before continuing.");
+      return;
+    }
+
+    setValidationError("");
     setIsSubmitting(true);
 
     // 1. Save to local storage for quick offline / cached recovery
@@ -202,8 +209,42 @@ export default function FellowshipApplicationPage() {
       console.warn("[Fellowship Application Backend Save Error]", err);
     } finally {
       setIsSubmitting(false);
-      // Directly take user to cart page with respective selections
-      navigate(`/cart?plan=intern&track=${program.id}`);
+      setShowPaidModal(true);
+    }
+  };
+
+  const handleConfirmPaidYes = () => {
+    setShowPaidModal(false);
+    navigate(`/cart?plan=intern&track=${program.id}`);
+  };
+
+  const handleConfirmPaidNo = async () => {
+    setDecliningPaid(true);
+    try {
+      const apiBase =
+        import.meta.env.VITE_API_URL ||
+        import.meta.env.VITE_BACKEND_URL ||
+        import.meta.env.VITE_API_BASE_URL ||
+        "https://server.datasenseai.com";
+
+      if (form.email && form.email.trim()) {
+        await fetch(`${apiBase}/careersense/fellowship/waitlist`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: form.email.trim().toLowerCase(),
+            programId: program.id,
+            trackName: program.name,
+            clerkUserId: user?.id || "",
+          }),
+        });
+      }
+    } catch (err) {
+      console.warn("[Fellowship Decline Save Warning]", err);
+    } finally {
+      setDecliningPaid(false);
+      setShowPaidModal(false);
+      navigate(`/fellowships/${program.id}`);
     }
   };
 
@@ -273,9 +314,9 @@ export default function FellowshipApplicationPage() {
                     <p className="mt-0.5 text-[10px] text-blue-100/60">Guidance and reviews</p>
                   </div>
                   <div className="rounded-lg bg-white/[0.07] p-3 ring-1 ring-white/10">
-                    <IndianRupee size={16} className="text-[#58dcc6]" />
-                    <p className="mt-2 text-sm text-white">₹2,000</p>
-                    <p className="mt-0.5 text-[10px] text-blue-100/60">One-time fee</p>
+                    <Award size={16} className="text-[#58dcc6]" />
+                    <p className="mt-2 text-sm text-white">Verified credential</p>
+                    <p className="mt-0.5 text-[10px] text-blue-100/60">Certificate &amp; letters</p>
                   </div>
                 </div>
               </div>
@@ -472,7 +513,7 @@ export default function FellowshipApplicationPage() {
                 </select>
               </Field>
 
-              <Field label="Resume" hint="Optional · PDF, DOC or DOCX · Maximum 5 MB">
+              <Field label="Resume" required hint="Required · PDF, DOC or DOCX · Maximum 5 MB">
                 <label className="flex min-h-[74px] cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#9eafc4] bg-[#f9fbfe] px-4 py-3 transition hover:border-[#1577ee] hover:bg-[#f3f8ff] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#1577ee]">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#e8f2ff] text-[#1577ee]">
                     {resume ? <FileText size={19} /> : <Upload size={19} />}
@@ -488,14 +529,18 @@ export default function FellowshipApplicationPage() {
                     className="sr-only"
                     type="file"
                     accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={(event) => setResume(event.target.files?.[0] || null)}
+                    onChange={(event) => {
+                      setResume(event.target.files?.[0] || null);
+                      setValidationError("");
+                    }}
+                    required
                   />
                 </label>
               </Field>
 
               {validationError && (
                 <p className="text-sm text-[#bd2d25]" aria-live="polite">
-                  Please complete all required fields before continuing.
+                  {validationError}
                 </p>
               )}
 
@@ -527,6 +572,45 @@ export default function FellowshipApplicationPage() {
           CareerSense uses these details only to support your fellowship journey.
         </p>
       </div>
+
+      {showPaidModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#d5e0ed] bg-white p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#eef5ff] px-3 py-1 text-xs font-semibold text-[#1577ee]">
+                Before You Proceed
+              </div>
+              <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#071b49]">
+                Confirm Your Enrollment
+              </h3>
+              <p className="text-sm leading-6 text-[#52647f]">
+                Thank you for your interest in the {program.name} Fellowship. Please note that this is a
+                <span className="font-bold"> paid </span>mentor-guided program. Would you like to proceed to the next step?
+              </p>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-1">
+
+              <button
+                type="button"
+                onClick={handleConfirmPaidNo}
+                disabled={decliningPaid}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-[#cbd8e7] bg-white px-5 text-sm font-semibold text-[#355579] transition hover:bg-[#f4f8ff] disabled:opacity-60 cursor-pointer"
+              >
+                {decliningPaid ? "Please wait..." : "Not Right Now"}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPaidYes}
+                disabled={decliningPaid}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#1577ee] px-6 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(21,119,238,0.22)] transition hover:bg-[#0e67d5] disabled:opacity-60 cursor-pointer"
+              >
+                Yes, Proceed <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
