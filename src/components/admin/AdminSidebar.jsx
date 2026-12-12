@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   Briefcase,
   Mail,
+  MessageSquare,
   Clock,
   Tag,
   Activity
@@ -75,6 +76,15 @@ const navItems = [
     icon: Mail,
     badge: "Live",
     badgeClass: "bg-teal-50 text-teal-700 border border-teal-200",
+    disabled: false
+  },
+  {
+    id: "whatsapp-marketing",
+    label: "WhatsApp Marketing",
+    description: "Templates & bulk WA",
+    icon: MessageSquare,
+    badge: "New",
+    badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200",
     disabled: false
   },
   {
