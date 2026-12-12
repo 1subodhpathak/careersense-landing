@@ -66,8 +66,10 @@ export default function PartnerApplicationPage() {
   const { getToken } = useAuth();
 
   const [profileFile, setProfileFile] = useState(null);
-  const [validationError, setValidationError] = useState(false);
+  const [validationError, setValidationError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPaidModal, setShowPaidModal] = useState(false);
+  const [decliningPaid, setDecliningPaid] = useState(false);
   const [form, setForm] = useState({
     fullName: "",
     email: "",
@@ -137,19 +139,24 @@ export default function PartnerApplicationPage() {
   const update = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    setValidationError(false);
+    setValidationError("");
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
 
     if (!event.currentTarget.checkValidity()) {
-      setValidationError(true);
+      setValidationError("Please complete all required fields before continuing.");
       event.currentTarget.reportValidity();
       return;
     }
 
-    setValidationError(false);
+    if (!profileFile) {
+      setValidationError("Please upload your resume before continuing.");
+      return;
+    }
+
+    setValidationError("");
     setIsSubmitting(true);
 
     // 1. Save to local storage for quick offline / cached recovery
@@ -206,8 +213,42 @@ export default function PartnerApplicationPage() {
       console.warn("[Partner Application Backend Save Error]", err);
     } finally {
       setIsSubmitting(false);
-      // Directly take user to cart page with partner plan selection
-      navigate("/cart?plan=partner");
+      setShowPaidModal(true);
+    }
+  };
+
+  const handleConfirmPaidYes = () => {
+    setShowPaidModal(false);
+    navigate("/cart?plan=partner");
+  };
+
+  const handleConfirmPaidNo = async () => {
+    setDecliningPaid(true);
+    try {
+      const apiBase =
+        import.meta.env.VITE_API_URL ||
+        import.meta.env.VITE_BACKEND_URL ||
+        import.meta.env.VITE_API_BASE_URL ||
+        "https://server.datasenseai.com";
+
+      if (form.email && form.email.trim()) {
+        await fetch(`${apiBase}/careersense/fellowship/waitlist`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: form.email.trim().toLowerCase(),
+            programId: "partner",
+            trackName: "Partner Program",
+            clerkUserId: user?.id || "",
+          }),
+        });
+      }
+    } catch (err) {
+      console.warn("[Partner Decline Save Warning]", err);
+    } finally {
+      setDecliningPaid(false);
+      setShowPaidModal(false);
+      navigate("/partner-program");
     }
   };
 
@@ -479,7 +520,7 @@ export default function PartnerApplicationPage() {
                 </select>
               </Field>
 
-              <Field label="Resume or portfolio" hint="Optional · PDF, DOC or DOCX · Maximum 5 MB">
+              <Field label="Resume" required hint="Required · PDF, DOC or DOCX · Maximum 5 MB">
                 <label className="flex min-h-[78px] cursor-pointer items-center gap-4 rounded-xl border border-dashed border-[#b9c2cf] bg-[#fafbfc] px-4 py-3 transition hover:border-[#b98a3d] hover:bg-[#fdfaf4] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[#b98a3d]">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f5ead7] text-[#9b702d]">
                     {profileFile ? <FileText size={18} /> : <Upload size={18} />}
@@ -495,14 +536,18 @@ export default function PartnerApplicationPage() {
                     className="sr-only"
                     type="file"
                     accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                    onChange={(event) => setProfileFile(event.target.files?.[0] || null)}
+                    onChange={(event) => {
+                      setProfileFile(event.target.files?.[0] || null);
+                      setValidationError("");
+                    }}
+                    required
                   />
                 </label>
               </Field>
 
               {validationError && (
                 <p className="text-sm font-medium text-[#a63f35]" aria-live="polite">
-                  Please complete all required fields before continuing.
+                  {validationError}
                 </p>
               )}
 
@@ -534,6 +579,44 @@ export default function PartnerApplicationPage() {
           CareerSense uses these details only to evaluate and support your Partner Program journey.
         </p>
       </div>
+
+      {showPaidModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#d6dce5] bg-white p-6 sm:p-7 shadow-2xl space-y-5">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#f5ead7] px-3 py-1 text-xs font-semibold text-[#9b702d]">
+                Before You Proceed
+              </div>
+              <h3 className="text-xl font-semibold tracking-[-0.02em] text-[#101c33]">
+                Confirm Your Enrollment
+              </h3>
+              <p className="text-sm leading-6 text-[#657287]">
+                Thank you for your interest in the CareerSense Partner Program. Please note that this is a <span className="font-bold"> paid </span>
+                program. Would you like to proceed to the next step?
+              </p>
+            </div>
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3 pt-1">
+              <button
+                type="button"
+                onClick={handleConfirmPaidNo}
+                disabled={decliningPaid}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d8dee8] bg-white px-5 text-sm font-semibold text-[#3d4d68] transition hover:bg-[#f5f7fa] disabled:opacity-60 cursor-pointer"
+              >
+                {decliningPaid ? "Please wait..." : "Not Right Now"}
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmPaidYes}
+                disabled={decliningPaid}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#0d1d39] px-6 text-sm font-semibold text-[#f6f1e8] shadow-[0_8px_20px_rgba(8,21,44,0.2)] transition hover:bg-[#172d50] disabled:opacity-60 cursor-pointer"
+              >
+                Yes, Proceed <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

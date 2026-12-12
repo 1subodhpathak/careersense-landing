@@ -12,6 +12,15 @@ import {
   Sparkles
 } from "lucide-react";
 
+const FELLOWSHIP_TRACKS = [
+  { id: "data-analyst", label: "Data Analyst Fellowship" },
+  { id: "data-science", label: "Data Science Fellowship" },
+  { id: "artificial-intelligence", label: "Artificial Intelligence Fellowship" },
+  { id: "ui-ux-design", label: "UI/UX Design Fellowship" },
+  { id: "app-development", label: "App Development Fellowship" },
+  { id: "full-stack-development", label: "Full Stack Development Fellowship" }
+];
+
 export default function TokenGrantModal({ 
   isOpen, 
   onClose, 
@@ -25,6 +34,9 @@ export default function TokenGrantModal({
   const [tokenAction, setTokenAction] = useState("add"); // "add" | "set" | "deduct"
   const [amount, setAmount] = useState(50000);
   const [selectedPlan, setSelectedPlan] = useState(candidate.subscription.plan || "free");
+  const [selectedFellowship, setSelectedFellowship] = useState(
+    candidate.subscription?.purchasedFellowships?.[0] || "data-analyst"
+  );
   const [note, setNote] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -73,7 +85,8 @@ export default function TokenGrantModal({
           },
           body: JSON.stringify({
             plan: selectedPlan,
-            note: note || `Admin manual plan upgrade to ${selectedPlan}`
+            fellowships: selectedPlan === "intern" ? [selectedFellowship] : undefined,
+            note: note || `Admin manual plan upgrade to ${selectedPlan}${selectedPlan === "intern" ? ` (${selectedFellowship})` : ""}`
           })
         });
         const data = await res.json();
@@ -254,6 +267,25 @@ export default function TokenGrantModal({
                   </button>
                 ))}
               </div>
+
+              {selectedPlan === "intern" && (
+                <div className="mt-4 rounded-2xl border border-teal-200 bg-teal-50/50 p-3.5">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-teal-800 mb-1.5">
+                    Select Fellowship Track
+                  </label>
+                  <select
+                    value={selectedFellowship}
+                    onChange={(e) => setSelectedFellowship(e.target.value)}
+                    className="w-full rounded-xl border border-teal-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 cursor-pointer"
+                  >
+                    {FELLOWSHIP_TRACKS.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           )}
 
