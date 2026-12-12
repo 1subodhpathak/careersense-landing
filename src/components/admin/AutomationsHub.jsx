@@ -74,6 +74,12 @@ export default function AutomationsHub({ adminEmail, candidates = [] }) {
 
   // Form State for Create / Edit
   const [formType, setFormType] = useState("onboarding"); // "onboarding" | "calendar_schedule"
+  const [formChannel, setFormChannel] = useState("email"); // "email" | "whatsapp"
+  const [whatsappTemplateName, setWhatsappTemplateName] = useState("");
+  const [whatsappLanguageCode, setWhatsappLanguageCode] = useState("en");
+  const [whatsappHeaderType, setWhatsappHeaderType] = useState("none");
+  const [whatsappHeaderMediaUrl, setWhatsappHeaderMediaUrl] = useState("");
+  const [whatsappBodyParamsText, setWhatsappBodyParamsText] = useState("{{firstName}}");
   const [formName, setFormName] = useState("");
   const [formDescription, setFormDescription] = useState("");
   const [formEnabled, setFormEnabled] = useState(false);
@@ -375,11 +381,27 @@ export default function AutomationsHub({ adminEmail, candidates = [] }) {
       name: formName.trim(),
       description: formDescription.trim(),
       type: formType,
+      channel: formChannel,
+      whatsappTemplateName: whatsappTemplateName.trim(),
+      whatsappLanguageCode: whatsappLanguageCode.trim() || "en",
+      whatsappHeaderType,
+      whatsappHeaderMediaUrl: whatsappHeaderMediaUrl.trim(),
+      whatsappBodyParams: whatsappBodyParamsText
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
       enabled: formEnabled
     };
 
+    if (formChannel === "whatsapp") {
+      if (!whatsappTemplateName.trim()) {
+        showToast("Please enter an approved WhatsApp template name.", "error");
+        return;
+      }
+    }
+
     if (formType === "onboarding") {
-      if (!onboardingTemplateId) {
+      if (formChannel === "email" && !onboardingTemplateId) {
         showToast("Please choose an email template for new onboarding.", "error");
         return;
       }
@@ -415,10 +437,12 @@ export default function AutomationsHub({ adminEmail, candidates = [] }) {
         return;
       }
 
-      for (const d of includedDays) {
-        if (!d.templateId) {
-          showToast(`Please choose an email template for Day ${d.dayNumber}.`, "error");
-          return;
+      if (formChannel === "email") {
+        for (const d of includedDays) {
+          if (!d.templateId) {
+            showToast(`Please choose an email template for Day ${d.dayNumber}.`, "error");
+            return;
+          }
         }
       }
 
@@ -1726,6 +1750,81 @@ export default function AutomationsHub({ adminEmail, candidates = [] }) {
                         One-time email alert for users with &lt; 5k tokens with dual CTA buttons.
                       </div>
                     </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Delivery Channel Selector */}
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-slate-700">Delivery Channel</label>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setFormChannel("email")}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
+                      formChannel === "email"
+                        ? "border-indigo-600 bg-indigo-50/70 text-indigo-950"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    ✉️ Email (Resend)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormChannel("whatsapp")}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition cursor-pointer ${
+                      formChannel === "whatsapp"
+                        ? "border-emerald-600 bg-emerald-50/70 text-emerald-950"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    }`}
+                  >
+                    💬 WhatsApp (PowersText)
+                  </button>
+                </div>
+              </div>
+
+              {formChannel === "whatsapp" && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4 space-y-3">
+                  <div className="text-xs font-bold text-emerald-900">
+                    WhatsApp Template Configuration (respects server Dry-Run safety mode)
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Meta Template Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={whatsappTemplateName}
+                        onChange={(e) => setWhatsappTemplateName(e.target.value)}
+                        placeholder="e.g. chetan2026"
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Language Code
+                      </label>
+                      <input
+                        type="text"
+                        value={whatsappLanguageCode}
+                        onChange={(e) => setWhatsappLanguageCode(e.target.value)}
+                        placeholder="en"
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Body Params (comma-separated)
+                      </label>
+                      <input
+                        type="text"
+                        value={whatsappBodyParamsText}
+                        onChange={(e) => setWhatsappBodyParamsText(e.target.value)}
+                        placeholder="{{firstName}}, {{plan}}"
+                        className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                      />
+                    </div>
                   </div>
                 </div>
               )}

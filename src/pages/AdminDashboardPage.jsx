@@ -23,6 +23,7 @@ import PartnerSubmissionsHub from "../components/admin/PartnerSubmissionsHub";
 import FinancialLedgerMonetization from "../components/admin/FinancialLedgerMonetization";
 import PlatformAnalyticsHub from "../components/admin/PlatformAnalyticsHub";
 import EmailMarketingHub from "../components/admin/EmailMarketingHub";
+import WhatsAppMarketingHub from "../components/admin/WhatsAppMarketingHub";
 import AutomationsHub from "../components/admin/AutomationsHub";
 import CouponManagerHub from "../components/admin/CouponManagerHub";
 import ResumeExtractionHub from "../components/admin/ResumeExtractionHub";
@@ -260,6 +261,11 @@ export default function AdminDashboardPage() {
           {/* Module 6: Email Marketing Campaigns Hub */}
           {activeTab === "email-marketing" && (
             <EmailMarketingHub candidates={candidates} adminEmail={userEmail} />
+          )}
+
+          {/* Module 6B: WhatsApp Marketing Hub */}
+          {activeTab === "whatsapp-marketing" && (
+            <WhatsAppMarketingHub candidates={candidates} adminEmail={userEmail} />
           )}
 
           {/* Module 7: Automations & Recurring Scheduler Hub */}
