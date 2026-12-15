@@ -1,4 +1,4 @@
-import { Award, BarChart3, Bell, Bot, CalendarDays, Check, ChevronDown, CircleDollarSign, CircleHelp, Clock3, Code2, CreditCard, Database, Download, ExternalLink, FileCheck2, FilePenLine, GraduationCap, LifeBuoy, Mail, MenuSquare, MessagesSquare, MoonStar, Palette, PlayCircle, ReceiptText, ScrollText, ShieldCheck, Smartphone, SunMedium, Trash2, Users, X, Zap } from "lucide-react";
+import { Award, BarChart3, Bell, Bot, CalendarDays, Check, ChevronDown, CircleDollarSign, CircleHelp, Clock3, Code2, CreditCard, Database, Download, ExternalLink, FileCheck2, FilePenLine, GraduationCap, Layers, LifeBuoy, Mail, MenuSquare, MessagesSquare, MoonStar, Palette, PlayCircle, ReceiptText, ScrollText, ShieldCheck, Smartphone, SunMedium, Trash2, Users, X, Zap } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from "@clerk/clerk-react";
@@ -15,6 +15,7 @@ const routeItems = [
 ];
 
 const moreItems = [
+  { href: "/services", label: "Services", description: "Explore all AI career & campus services", icon: Layers },
   { href: "/pricing", label: "Pricing & Plans", description: "Explore subscription and credit plans", icon: CircleDollarSign },
   { href: "/#certificate-sample", label: "Certification Sample", description: "Explore certificate security and verification", icon: ShieldCheck },
   { href: "/#how-it-works", label: "How It Works", description: "See the CareerSense journey", icon: PlayCircle },
@@ -472,7 +473,11 @@ export default function Navbar({ heroTheme = "dark", onToggleHeroTheme }) {
       return (location.pathname === "/" && location.hash === "#career-tools") || careerTools.some((tool) => !tool.external && location.pathname === tool.href);
     }
     if (item.more) {
-      return location.pathname === "/" && moreItems.some((moreItem) => location.hash === moreItem.href.slice(1));
+      return moreItems.some((moreItem) =>
+        moreItem.href.startsWith("/#")
+          ? location.pathname === "/" && location.hash === moreItem.href.slice(1)
+          : location.pathname === moreItem.href
+      );
     }
     if (item.href.startsWith("/#")) {
       const hash = item.href.slice(1);

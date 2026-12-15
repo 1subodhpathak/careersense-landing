@@ -4,13 +4,8 @@ import {
   FileCheck2,
   CreditCard,
   BarChart3,
-  ShieldAlert,
   LayoutDashboard,
   ExternalLink,
-  ChevronRight,
-  Sparkles,
-  Lock,
-  Compass,
   GraduationCap,
   X,
   ShieldCheck,
@@ -24,105 +19,43 @@ import {
 import { Link } from "react-router-dom";
 import CSLogo from "../../Assets/CSlogo.png";
 
-const navItems = [
+const navGroups = [
   {
-    id: "users-crm",
-    label: "User Directory CRM",
-    description: "Profiles, tokens & activity",
-    icon: Users,
-    badge: "Live",
-    badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200"
+    label: "Workspace",
+    items: [
+      { id: "users-crm", label: "User Directory CRM", icon: Users, tone: "text-teal-400" },
+      { id: "resume-extraction", label: "Resume Extraction", icon: FileCheck2, tone: "text-blue-400" },
+    ],
   },
   {
-    id: "submissions",
-    label: "Fellowship Submissions",
-    description: "6 Career Tracks Capstones",
-    icon: GraduationCap,
-    badge: "Live",
-    badgeClass: "bg-blue-50 text-blue-700 border border-blue-200",
-    disabled: false
+    label: "Programs",
+    items: [
+      { id: "submissions", label: "Fellowship Submissions", icon: GraduationCap, tone: "text-violet-400" },
+      { id: "partner-submissions", label: "Partner Submissions", icon: Briefcase, tone: "text-amber-400" },
+    ],
   },
   {
-    id: "partner-submissions",
-    label: "Partner Submissions",
-    description: "20 Startup Milestones",
-    icon: Briefcase,
-    badge: "Live",
-    badgeClass: "bg-amber-50 text-amber-700 border border-amber-200",
-    disabled: false
+    label: "Marketing & Automation",
+    items: [
+      { id: "email-marketing", label: "Email Marketing", icon: Mail, tone: "text-blue-400" },
+      { id: "whatsapp-marketing", label: "WhatsApp Marketing", icon: MessageSquare, tone: "text-teal-400" },
+      { id: "automations", label: "Automations & Scheduler", icon: Clock, tone: "text-violet-400" },
+    ],
   },
   {
-    id: "monetization",
-    label: "Financial Ledger",
-    description: "Orders, passes & MRR",
-    icon: CreditCard,
-    badge: "Live",
-    badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    disabled: false
+    label: "Analytics",
+    items: [
+      { id: "analytics", label: "Platform Analytics", icon: BarChart3, tone: "text-violet-400" },
+      { id: "visitor-logs", label: "Visitor & Page Logs", icon: Activity, tone: "text-blue-400" },
+    ],
   },
   {
-    id: "analytics",
-    label: "Platform Analytics",
-    description: "Tool engagement & funnel",
-    icon: BarChart3,
-    badge: "Live",
-    badgeClass: "bg-purple-50 text-purple-700 border border-purple-200",
-    disabled: false
+    label: "Billing",
+    items: [
+      { id: "monetization", label: "Financial Ledger", icon: CreditCard, tone: "text-slate-400" },
+      { id: "coupons", label: "Coupons & Discounts", icon: Tag, tone: "text-amber-400" },
+    ],
   },
-  {
-    id: "email-marketing",
-    label: "Email Marketing",
-    description: "Bulk campaigns & emailer",
-    icon: Mail,
-    badge: "Live",
-    badgeClass: "bg-teal-50 text-teal-700 border border-teal-200",
-    disabled: false
-  },
-  {
-    id: "whatsapp-marketing",
-    label: "WhatsApp Marketing",
-    description: "Templates & bulk WA",
-    icon: MessageSquare,
-    badge: "New",
-    badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    disabled: false
-  },
-  {
-    id: "automations",
-    label: "Automations & Scheduler",
-    description: "Onboarding & scheduled drips",
-    icon: Clock,
-    badge: "Auto",
-    badgeClass: "bg-indigo-50 text-indigo-700 border border-indigo-200",
-    disabled: false
-  },
-  {
-    id: "coupons",
-    label: "Coupons & Discounts",
-    description: "Promo codes & redemptions",
-    icon: Tag,
-    badge: "New",
-    badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200",
-    disabled: false
-  },
-  {
-    id: "resume-extraction",
-    label: "Resume Extraction",
-    description: "Extract Name, Email & Phone",
-    icon: FileCheck2,
-    badge: "New",
-    badgeClass: "bg-cyan-50 text-cyan-700 border border-cyan-200",
-    disabled: false
-  },
-  {
-    id: "visitor-logs",
-    label: "Visitor & Page Logs",
-    description: "Cross-site user journeys",
-    icon: Activity,
-    badge: "Live",
-    badgeClass: "bg-teal-50 text-teal-700 border border-teal-200",
-    disabled: false
-  }
 ];
 
 export default function AdminSidebar({
@@ -179,43 +112,37 @@ export default function AdminSidebar({
             </button>
           </div>
 
-          {/* Core Menu Section */}
-          <div className="mb-3 px-2 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-            Control Center
-          </div>
+          <nav aria-label="Admin navigation" className="space-y-4">
+            {navGroups.map(({ label, items }) => (
+              <div key={label} role="group" aria-label={label} className="space-y-1">
+                <div aria-hidden="true" className="mb-2 px-2 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                  {label}
+                </div>
+                {items.map(({ id, label: itemLabel, icon: Icon, tone }) => {
+                  const isSelected = activeTab === id;
 
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isSelected = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    setActiveTab(item.id);
-                    setIsMobileOpen(false);
-                  }}
-                  className={`group flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-[13.5px] font-medium transition-all cursor-pointer ${isSelected
-                    ? "bg-[#1c2541] text-teal-400 border border-slate-700/50 shadow-xs"
-                    : "text-slate-400 hover:bg-slate-800/40 hover:text-white"
-                    }`}
-                >
-                  <Icon
-                    size={18}
-                    className={isSelected ? "text-teal-400" : "text-slate-400 group-hover:text-slate-200"}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className={`text-[13px] font-bold truncate ${isSelected ? "text-teal-300" : "text-slate-300"}`}>
-                      {item.label}
-                    </div>
-                  </div>
-                  {/* <span className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase ${item.badgeClass}`}>
-                    {item.badge}
-                  </span> */}
-                </button>
-              );
-            })}
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-current={isSelected ? "page" : undefined}
+                      onClick={() => {
+                        setActiveTab(id);
+                        setIsMobileOpen(false);
+                      }}
+                      className={`group relative flex min-h-11 w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-400 ${isSelected
+                          ? "border-slate-700/50 bg-[#1c2541] text-teal-400 shadow-xs"
+                          : "border-transparent text-slate-400 hover:bg-slate-800/40 hover:text-white"
+                        }`}
+                    >
+                      {isSelected && <span aria-hidden="true" className="absolute -left-px h-5 w-0.5 rounded-full bg-teal-400" />}
+                      <Icon size={18} aria-hidden="true" className={`shrink-0 ${isSelected ? "text-teal-400" : tone}`} />
+                      <span>{itemLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
 
           {/* Quick Metrics Widget Box */}

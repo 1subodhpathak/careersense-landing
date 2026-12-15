@@ -2,22 +2,23 @@ import { lazy, Suspense, useEffect } from "react";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { SignedIn, SignedOut, RedirectToSignIn } from "@clerk/clerk-react";
 import HomePage from "./pages/HomePage";
+import CareerGpsPage from "./pages/CareerGpsPage";
+import LinkedInOptimizerPage from "./pages/LinkedInOptimizerPage";
+import PartnerProgramPage from "./pages/PartnerProgramPage";
+import DataAnalystFellowshipPage from "./pages/DataAnalystFellowshipPage";
+import PricingPage from "./pages/PricingPage";
+import ServicesPage from "./pages/ServicesPage";
 import WelcomeTokensModal from "./components/common/WelcomeTokensModal";
 import PageVisitTracker from "./components/common/PageVisitTracker";
 
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const ServicePlaceholderPage = lazy(() => import("./pages/ServicePlaceholderPage"));
 const CareerAssessment = lazy(() => import("./pages/CareerAssessment"));
-const CareerGpsPage = lazy(() => import("./pages/CareerGpsPage"));
 const PublicProfilePage = lazy(() => import("./pages/PublicProfilePage"));
-const LinkedInOptimizerPage = lazy(() => import("./pages/LinkedInOptimizerPage"));
 const ELearningPage = lazy(() => import("./pages/ELearningPage"));
 const EbookReaderPage = lazy(() => import("./pages/EbookReaderPage"));
-const PartnerProgramPage = lazy(() => import("./pages/PartnerProgramPage"));
-const DataAnalystFellowshipPage = lazy(() => import("./pages/DataAnalystFellowshipPage"));
 const FellowshipApplicationPage = lazy(() => import("./pages/FellowshipApplicationPage"));
 const PartnerApplicationPage = lazy(() => import("./pages/PartnerApplicationPage"));
-const PricingPage = lazy(() => import("./pages/PricingPage"));
 const CartPage = lazy(() => import("./pages/CartPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
@@ -56,6 +57,7 @@ export default function App() {
       <Suspense fallback={<PageLoader />}>
         <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/services" element={<ServicesPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CartPage />} />

@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  MessageSquare,
   Send,
   Plus,
   Trash2,
@@ -19,6 +18,14 @@ import {
   Save,
   UploadCloud
 } from "lucide-react";
+
+const WHATSAPP_AUDIENCES = [
+  ["all", "All platform users"],
+  ["free_tier", "Free tier users"],
+  ["paid_users", "Paid subscribers"],
+  ["csv", "Saved contact CSV"],
+  ["manual", "Manual phone list"],
+];
 
 const getApiBase = () =>
   import.meta.env.VITE_API_URL ||
@@ -199,7 +206,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
           });
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [targetAudience, selectedCsvId, csvContacts, manualPhonesText, adminEmail]);
 
   const handleCsvFileUpload = (event) => {
@@ -460,152 +467,87 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
   }, [bodyTextPreview, bodyParams]);
 
   return (
-    <div className="space-y-6">
-      {/* Safety / Dry-Run Banner */}
-      <div
-        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border px-5 py-4 ${
-          statusInfo.dryRun
-            ? "border-amber-200 bg-amber-50/70 text-amber-950"
-            : "border-emerald-200 bg-emerald-50/70 text-emerald-950"
-        }`}
-      >
-        <div className="flex items-start gap-3">
-          <ShieldCheck
-            size={20}
-            className={statusInfo.dryRun ? "text-amber-600 mt-0.5 shrink-0" : "text-emerald-600 mt-0.5 shrink-0"}
-          />
+    <div className="space-y-4 [container-type:inline-size]">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-700 text-white">
+            <Send size={20} aria-hidden="true" />
+          </span>
           <div>
-            <div className="text-xs font-black uppercase tracking-wider">
-              {statusInfo.dryRun
-                ? "Simulation / Dry-Run Mode Active (₹0 Wallet Balance Spent)"
-                : "Live WhatsApp Delivery Active (PowersText V3)"}
-            </div>
-            <p className="text-xs opacity-80 mt-0.5">
-              {statusInfo.dryRun
-                ? "All test sends and campaigns validate phone numbers, build exact Meta v3 payloads, and log results without hitting the paid PowersText endpoint. Set WHATSAPP_DRY_RUN=false in server .env when ready for live sends."
-                : `Connected to ${statusInfo.baseUrl} (Phone ID: ${statusInfo.phoneNumberIdMasked || "Not set"}).`}
-            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-950">WhatsApp Marketing</h2>
+            <p className="mt-1 text-sm text-slate-600">Create, preview, and send campaigns.</p>
           </div>
         </div>
-
         <button
           type="button"
           onClick={loadAll}
           disabled={loading}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 cursor-pointer shrink-0"
+          className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
         >
-          <RefreshCw size={13} className={loading ? "animate-spin text-emerald-600" : ""} />
-          <span>Refresh</span>
+          <RefreshCw size={15} aria-hidden="true" className={loading ? "animate-spin" : ""} />
+          {loading ? "Refreshing…" : "Refresh"}
         </button>
+      </header>
+
+      <div className={`flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${statusInfo.dryRun
+          ? "border-amber-200 bg-amber-50 text-amber-950"
+          : "border-emerald-200 bg-emerald-50 text-emerald-950"
+        }`}>
+        <ShieldCheck size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p>
+          <strong>{statusInfo.dryRun ? "Simulation mode" : "Live mode"}</strong>
+          <span className="ml-2">
+            {statusInfo.dryRun
+              ? "Test sends and campaigns are logged without sending messages or using wallet balance."
+              : "Sends deliver real WhatsApp messages and use wallet balance."}
+          </span>
+        </p>
       </div>
 
-      {/* Top KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Saved Templates</span>
-            <div className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-              <FileText size={16} />
-            </div>
-          </div>
-          <div className="mt-3 text-2xl font-black text-slate-900">{templates.length}</div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Reachable Phones</span>
-            <div className="rounded-lg bg-teal-50 p-2 text-teal-600">
-              <Smartphone size={16} />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl font-black text-slate-900">{audiencePreview.reachableCount}</span>
-            <span className="text-[11px] text-slate-400">of {audiencePreview.totalCount}</span>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Campaigns Logged</span>
-            <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
-              <History size={16} />
-            </div>
-          </div>
-          <div className="mt-3 text-2xl font-black text-slate-900">{campaigns.length}</div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">API Gateway</span>
-            <div className="rounded-lg bg-purple-50 p-2 text-purple-600">
-              <MessageSquare size={16} />
-            </div>
-          </div>
-          <div className="mt-3 flex items-center gap-2">
-            <span className="text-sm font-black text-slate-900">
-              {statusInfo.dryRun ? "DRY-RUN" : "LIVE"}
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Reachable phones", audiencePreview.reachableCount, Users, `of ${audiencePreview.totalCount} in the selected audience`],
+          ["Campaigns logged", campaigns.length, History, "Live and simulated"],
+          ["Saved templates", templates.length, FileText, "Available to select"],
+          ["Sender ID", statusInfo.phoneNumberIdMasked || "Unconfigured", Smartphone, "WhatsApp gateway"],
+        ].map(([label, value, Icon, detail]) => (
+          <div key={label} className="flex min-w-0 flex-wrap items-start gap-3 rounded-2xl border border-emerald-950/10 bg-white p-3 shadow-xs">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-800">
+              <Icon size={17} aria-hidden="true" />
             </span>
-            <span className="text-[11px] font-mono text-slate-400">
-              {statusInfo.phoneNumberIdMasked || "Unconfigured"}
-            </span>
+            <div className="min-w-0">
+              <dt className="text-xs font-semibold text-slate-700">{label}</dt>
+              <dd className="break-words text-lg font-bold tabular-nums text-slate-950">{value}</dd>
+              <dd className="text-xs text-slate-600">{detail}</dd>
+            </div>
           </div>
-        </div>
-      </div>
+        ))}
+      </dl>
 
-      {/* Main 2-Column Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 items-start gap-4 [@container(min-width:48rem)]:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] [@container(min-width:64rem)]:grid-cols-[minmax(0,46fr)_minmax(0,25fr)_minmax(0,29fr)]">
         {/* Left: Composer & Template Registry */}
-        <div className="lg:col-span-7 space-y-5">
+        <div className="min-w-0 space-y-5">
           {/* Saved Templates Bar */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="text-sm font-black text-slate-900">
-                  1. Approved WhatsApp Template
+                <h3 className="text-base font-bold text-slate-950">
+                  1. Set up the message
                 </h3>
-                <p className="text-[11px] text-slate-500">
-                  Meta requires pre-approved template names (e.g. <code className="font-mono">chetan2026</code>, <code className="font-mono">hello_world</code>).
+                <p className="mt-1 text-sm text-slate-600">
+                  Choose a saved template or enter a Meta-approved template name.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTemplateForm((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-xs font-bold shadow-2xs cursor-pointer"
+                aria-expanded={showTemplateForm}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
               >
                 <Plus size={14} />
-                <span>{showTemplateForm ? "Close Form" : "Register Template"}</span>
+                <span>{showTemplateForm ? "Close form" : "Add saved template"}</span>
               </button>
             </div>
-
-            {templates.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {templates.map((tpl) => (
-                  <div
-                    key={tpl._id}
-                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                      selectedTemplateId === tpl._id
-                        ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
-                    }`}
-                    onClick={() => applyTemplateToComposer(tpl)}
-                  >
-                    <span>{tpl.displayName || tpl.name}</span>
-                    <span className="text-[10px] font-mono opacity-60">({tpl.languageCode})</span>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteTemplate(tpl._id);
-                      }}
-                      className="text-slate-400 hover:text-rose-600"
-                      title="Delete template"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
 
             {showTemplateForm && (
               <form onSubmit={handleSaveTemplate} className="rounded-xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
@@ -701,7 +643,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
               </div>
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                  Header Media Type
+                  Header attachment
                 </label>
                 <select
                   value={headerType}
@@ -735,7 +677,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <label className="text-[11px] font-bold text-slate-700">
-                  Body Variables ({"{{1}}"}, {"{{2}}"}, ...)
+                  Personalize the message
                 </label>
                 <button
                   type="button"
@@ -746,6 +688,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
                 </button>
               </div>
 
+              <p className="text-xs text-slate-600">Match each numbered placeholder in the approved template to a value. The preview uses sample contact details.</p>
               <div className="space-y-2">
                 {bodyParams.map((val, idx) => (
                   <div key={idx} className="flex items-center gap-2">
@@ -775,7 +718,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-[10px] text-slate-500">
-                <span>Merge tags:</span>
+                <span>Contact fields:</span>
                 {["{{firstName}}", "{{name}}", "{{email}}", "{{plan}}", "{{tokensRemaining}}"].map((tag) => (
                   <code key={tag} className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-slate-700">
                     {tag}
@@ -787,7 +730,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
 
           {/* Audience & Launch */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-4">
-            <h3 className="text-sm font-black text-slate-900">2. Audience & Delivery</h3>
+            <h3 className="text-base font-bold text-slate-950">2. Choose recipients</h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -811,11 +754,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
                   onChange={(e) => setTargetAudience(e.target.value)}
                   className="h-9 w-full rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
                 >
-                  <option value="all">All Platform Users</option>
-                  <option value="free_tier">Free Tier Users</option>
-                  <option value="paid_users">Paid Subscribers</option>
-                  <option value="csv">Saved Contact CSV</option>
-                  <option value="manual">Manual Phone List</option>
+                  {WHATSAPP_AUDIENCES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>
             </div>
@@ -887,64 +826,75 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
 
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs">
               <span className="font-semibold text-slate-600">
-                Reachable WhatsApp Numbers:{" "}
+                Numbers ready to send:{" "}
                 <strong className="text-emerald-700">{audiencePreview.reachableCount}</strong>
               </span>
-              <span className="text-[11px] text-slate-400">
-                {audiencePreview.missingPhoneCount} skipped (no valid phone)
+              <span className="text-xs text-slate-600">
+                {audiencePreview.missingPhoneCount} skipped because the phone number is missing or invalid
               </span>
             </div>
 
-            {/* Test Send Row */}
-            <div className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
-              <input
-                type="text"
-                value={testPhone}
-                onChange={(e) => setTestPhone(e.target.value)}
-                placeholder="Test phone (e.g. 919876543210)"
-                className="h-10 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-mono"
-              />
-              <button
-                type="button"
-                onClick={handleTestSend}
-                disabled={sendingTest}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-4 text-xs font-bold cursor-pointer"
-              >
-                <Smartphone size={14} />
-                <span>{sendingTest ? "Testing..." : statusInfo.dryRun ? "Simulate Test Send" : "Send Test"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSendCampaign}
-                disabled={sendingCampaign || audiencePreview.reachableCount === 0}
-                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
-              >
-                <Send size={14} />
-                <span>
-                  {sendingCampaign
-                    ? "Running..."
-                    : statusInfo.dryRun
-                    ? `Simulate Campaign (${audiencePreview.reachableCount})`
-                    : `Send Campaign (${audiencePreview.reachableCount})`}
-                </span>
-              </button>
+            <div className="space-y-3 border-t border-slate-200 pt-4">
+              <h3 className="text-base font-bold text-slate-950">3. Test and send</h3>
+              <label htmlFor="whatsapp-test-phone" className="block text-xs font-semibold text-slate-700">
+                Test phone number with country code
+              </label>
+              <div className="flex flex-wrap gap-2">
+                <input
+                  id="whatsapp-test-phone"
+                  type="tel"
+                  value={testPhone}
+                  onChange={(e) => setTestPhone(e.target.value)}
+                  placeholder="e.g. 919876543210"
+                  className="h-10 min-w-32 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={handleTestSend}
+                  disabled={sendingTest}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 px-4 text-xs font-bold cursor-pointer"
+                >
+                  <Smartphone size={14} />
+                  <span>{sendingTest ? "Running test…" : statusInfo.dryRun ? "Simulate test" : "Send test message"}</span>
+                </button>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+                <p className="text-xs text-slate-700">
+                  {statusInfo.dryRun ? "Simulation uses no wallet balance." : "Live sends use wallet balance."}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSendCampaign}
+                  disabled={sendingCampaign || audiencePreview.reachableCount === 0}
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+                >
+                  <Send size={14} />
+                  <span>
+                    {sendingCampaign
+                      ? "Running..."
+                      : statusInfo.dryRun
+                        ? `Simulate Campaign (${audiencePreview.reachableCount})`
+                        : `Send Campaign (${audiencePreview.reachableCount})`}
+                  </span>
+                </button>
+              </div>
             </div>
 
             {lastResult && (
               <div
-                className={`rounded-xl border p-3.5 text-xs space-y-2 ${
-                  lastResult.success
+                role="status"
+                className={`rounded-xl border p-3.5 text-xs space-y-2 ${lastResult.success
                     ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
                     : "border-rose-200 bg-rose-50 text-rose-900"
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between font-bold">
                   <span>
                     {lastResult.success
                       ? lastResult.dryRun
-                        ? "✅ Dry-Run Simulation Succeeded (₹0 Spent)"
-                        : "✅ WhatsApp Sent Successfully"
-                      : `❌ Error: ${lastResult.error || lastResult.message}`}
+                        ? "Simulation complete. No wallet balance used."
+                        : lastResult.type === "campaign" ? "Campaign processing complete." : "Test message sent."
+                      : lastResult.error || lastResult.message || "The request failed. Check your settings and try again."}
                   </span>
                   {(lastResult.payload || lastResult.samplePayload) && (
                     <button
@@ -953,7 +903,7 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
                       className="inline-flex items-center gap-1 text-[11px] underline cursor-pointer"
                     >
                       <Code2 size={12} />
-                      <span>{showJsonInspector ? "Hide Payload" : "Inspect V3 JSON"}</span>
+                      <span>{showJsonInspector ? "Hide request details" : "View request details"}</span>
                     </button>
                   )}
                 </div>
@@ -975,84 +925,125 @@ export default function WhatsAppMarketingHub({ candidates = [], adminEmail }) {
         </div>
 
         {/* Right: Live WhatsApp Preview & Campaign History */}
-        <div className="lg:col-span-5 space-y-5">
+        <div className="min-w-0 space-y-5">
           {/* WhatsApp Bubble Preview */}
           <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900">Live WhatsApp Preview</h3>
+              <h3 className="text-base font-bold text-slate-950">WhatsApp preview</h3>
               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
                 {languageCode}
               </span>
             </div>
 
-            <div className="rounded-2xl bg-[#efeae2] p-4 border border-slate-200">
-              <div className="max-w-xs rounded-2xl rounded-tl-xs bg-white p-3 shadow-xs space-y-2">
-                {headerType === "image" && headerMediaUrl && (
-                  <img
-                    src={headerMediaUrl}
-                    alt="Header preview"
-                    className="w-full h-36 object-cover rounded-xl bg-slate-100"
-                  />
-                )}
-                {headerType === "document" && headerMediaUrl && (
-                  <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-2.5 text-xs font-semibold text-slate-700">
-                    <FileText size={16} className="text-rose-600 shrink-0" />
-                    <span className="truncate">{headerMediaUrl}</span>
-                  </div>
-                )}
-                <p className="text-xs text-slate-800 whitespace-pre-wrap leading-relaxed">
-                  {renderedPreviewText}
-                </p>
-                {footerText && (
-                  <p className="text-[10px] text-slate-400">{footerText}</p>
-                )}
-                {buttonUrlParam && (
-                  <div className="border-t border-slate-100 pt-2 text-center text-xs font-bold text-sky-600 flex items-center justify-center gap-1">
-                    <ExternalLink size={12} />
-                    <span>Open Link</span>
-                  </div>
-                )}
+            <div className="mx-auto flex h-[27rem] w-full max-w-[18rem] flex-col overflow-hidden rounded-[2rem] border-[5px] border-slate-950 bg-[#efeae2] shadow-md">
+              <div className="flex shrink-0 items-center gap-2 border-b border-emerald-950/10 bg-emerald-950 px-3 pb-3 pt-4 text-white">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-emerald-700"><Send size={14} aria-hidden="true" /></span>
+                <div className="min-w-0"><p className="truncate text-sm font-semibold">CareerSense</p><p className="text-xs text-emerald-100">Business account</p></div>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <div className="max-w-sm rounded-2xl rounded-tl-xs bg-white p-4 shadow-xs space-y-2">
+                  {headerType === "image" && headerMediaUrl && (
+                    <img
+                      src={headerMediaUrl}
+                      alt="Header preview"
+                      className="w-full h-36 object-cover rounded-xl bg-slate-100"
+                    />
+                  )}
+                  {headerType === "document" && headerMediaUrl && (
+                    <div className="flex items-center gap-2 rounded-xl bg-slate-100 p-2.5 text-xs font-semibold text-slate-700">
+                      <FileText size={16} className="text-rose-600 shrink-0" />
+                      <span className="truncate">{headerMediaUrl}</span>
+                    </div>
+                  )}
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">
+                    {renderedPreviewText}
+                  </p>
+                  {footerText && (
+                    <p className="text-[10px] text-slate-400">{footerText}</p>
+                  )}
+                  {buttonUrlParam && (
+                    <div className="border-t border-slate-100 pt-2 text-center text-xs font-bold text-sky-600 flex items-center justify-center gap-1">
+                      <ExternalLink size={12} />
+                      <span>Open Link</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>
 
-          {/* Campaign History */}
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs space-y-3">
-            <h3 className="text-sm font-black text-slate-900">Recent WhatsApp Campaigns</h3>
-            {campaigns.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-xs text-slate-400">
-                No WhatsApp campaigns run yet.
-              </div>
-            ) : (
-              <div className="space-y-2.5 max-h-80 overflow-y-auto">
-                {campaigns.map((c) => (
-                  <div
-                    key={c._id}
-                    className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 text-xs space-y-1"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-slate-900 truncate">{c.campaignName}</span>
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
-                          c.dryRun
-                            ? "bg-amber-50 text-amber-800 border border-amber-200"
-                            : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                        }`}
-                      >
-                        {c.dryRun ? "Dry-Run" : "Live"}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-500 font-mono">
-                      Template: {c.templateName} • Sent: {c.sentCount}/{c.totalTargets} (Skipped:{" "}
-                      {c.skippedNoPhone})
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
+        <aside className="grid min-w-0 gap-4 sm:grid-cols-2 [@container(min-width:48rem)]:col-span-2 [@container(min-width:64rem)]:col-span-1 [@container(min-width:64rem)]:grid-cols-1">
+          <section className="rounded-2xl border border-emerald-950/10 bg-white p-4 shadow-xs">
+            <h3 className="flex items-center gap-2 text-base font-bold text-slate-950"><Users size={18} className="text-emerald-700" aria-hidden="true" /> Audience filters</h3>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {WHATSAPP_AUDIENCES.map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={targetAudience === value}
+                  onClick={() => setTargetAudience(value)}
+                  className={`rounded-full border px-3 py-2 text-xs font-semibold ${targetAudience === value ? "border-emerald-200 bg-emerald-100 text-emerald-950" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-emerald-950/10 bg-white p-4 shadow-xs">
+            <h3 className="flex items-center gap-2 text-base font-bold text-slate-950"><FileText size={18} className="text-emerald-700" aria-hidden="true" /> Template library</h3>
+            {templates.length === 0 && <p className="mt-3 text-sm text-slate-600">Add a Meta-approved template to save it here.</p>}
+            <ul className="mt-2 max-h-80 divide-y divide-slate-100 overflow-y-auto">
+              {templates.map((tpl) => (
+                <li key={tpl._id} className="flex items-center gap-2 py-2">
+                  <button type="button" aria-pressed={selectedTemplateId === tpl._id}
+                    onClick={() => applyTemplateToComposer(tpl)}
+                    className={`min-w-0 flex-1 rounded-lg px-2 py-2 text-left text-sm hover:bg-emerald-50 ${selectedTemplateId === tpl._id ? "bg-emerald-50 text-emerald-950" : "text-slate-900"}`}>
+                    <span className="block break-words font-semibold">{tpl.displayName || tpl.name}</span>
+                    <span className="block text-xs text-slate-600">{tpl.languageCode}{tpl.category ? ` · ${tpl.category.toLowerCase()}` : ""}</span>
+                  </button>
+                  <button type="button" aria-label={`Delete ${tpl.displayName || tpl.name}`}
+                    onClick={() => handleDeleteTemplate(tpl._id)}
+                    className="shrink-0 rounded-lg p-3 text-slate-500 hover:bg-rose-50 hover:text-rose-700">
+                    <Trash2 size={15} aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
       </div>
+
+      <section className="rounded-2xl border border-emerald-950/10 bg-white p-4 shadow-xs">
+        <h3 className="flex items-center gap-2 text-base font-bold text-slate-950"><History size={18} className="text-emerald-700" aria-hidden="true" /> Recent campaigns</h3>
+        {campaigns.length === 0 ? (
+          <p className="py-6 text-sm text-slate-600">No WhatsApp campaigns run yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200" tabIndex={0} role="region" aria-label="Recent campaign results">
+            <table className="w-full min-w-[36rem] text-left text-xs">
+              <thead className="bg-slate-100 text-slate-700">
+                <tr>
+                  {["Campaign", "Template", "Processed / targeted", "Skipped", "Mode"].map((label) => (
+                    <th key={label} scope="col" className="px-3 py-2 font-semibold">{label}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-slate-700">
+                {campaigns.map((campaign) => (
+                  <tr key={campaign._id}>
+                    <th scope="row" className="px-3 py-3 font-semibold text-slate-950">{campaign.campaignName}</th>
+                    <td className="px-3 py-3">{campaign.templateName}</td>
+                    <td className="px-3 py-3 tabular-nums">{campaign.sentCount} / {campaign.totalTargets}</td>
+                    <td className="px-3 py-3 tabular-nums">{campaign.skippedNoPhone}</td>
+                    <td className="px-3 py-3">
+                      <span className={`whitespace-nowrap rounded-full px-2 py-1 font-semibold ${campaign.dryRun ? "bg-amber-50 text-amber-900" : "bg-emerald-100 text-emerald-900"}`}>
+                        {campaign.dryRun ? "Simulation" : "Live"}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

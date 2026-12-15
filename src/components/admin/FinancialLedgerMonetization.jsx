@@ -281,7 +281,7 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
           <div className="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-blue-800 uppercase">Student Plan</span>
-              <span className="text-xs font-extrabold text-blue-700">₹199/mo</span>
+              <span className="text-xs font-extrabold text-blue-700">₹250/mo</span>
             </div>
             <div className="mt-2 text-2xl font-black text-blue-900">
               {metrics.tierDistribution?.student || 0}
@@ -295,15 +295,15 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
               />
             </div>
             <div className="mt-1.5 text-[10px] text-blue-600 font-medium">
-              150k monthly tokens
+              100k monthly tokens
             </div>
           </div>
 
           {/* Intern Tier */}
           <div className="rounded-xl border border-teal-200 bg-teal-50/40 p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-teal-800 uppercase">Intern Plan</span>
-              <span className="text-xs font-extrabold text-teal-700">₹499/mo</span>
+              <span className="text-xs font-bold text-teal-800 uppercase">Intern / Fellowship</span>
+              <span className="text-xs font-extrabold text-teal-700">₹2,000 / 3mo</span>
             </div>
             <div className="mt-2 text-2xl font-black text-teal-900">
               {metrics.tierDistribution?.intern || 0}
@@ -317,7 +317,7 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
               />
             </div>
             <div className="mt-1.5 text-[10px] text-teal-600 font-medium">
-              500k monthly tokens
+              500k tokens + fellowship track
             </div>
           </div>
 
@@ -325,7 +325,7 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
           <div className="rounded-xl border border-amber-200 bg-amber-50/40 p-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-amber-800 uppercase">Partner Plan</span>
-              <span className="text-xs font-extrabold text-amber-700">₹999/mo</span>
+              <span className="text-xs font-extrabold text-amber-700">₹2,499/mo</span>
             </div>
             <div className="mt-2 text-2xl font-black text-amber-900">
               {metrics.tierDistribution?.partner || 0}
@@ -405,12 +405,12 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
             <table className="w-full text-left text-xs text-slate-700">
               <thead className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                 <tr>
-                  <th className="px-5 py-3.5">Transaction & Date</th>
+                  <th scope="col" className="px-5 py-3.5">Date</th>
                   <th className="px-4 py-3.5">Customer</th>
-                  <th className="px-4 py-3.5">Item / Plan</th>
-                  <th className="px-4 py-3.5">Amount</th>
+                  <th scope="col" className="px-4 py-3.5">Purchase</th>
+                  <th scope="col" className="px-4 py-3.5 text-right">Amount</th>
                   <th className="px-4 py-3.5">Status</th>
-                  <th className="px-5 py-3.5">Gateway Reference</th>
+                  <th scope="col" className="px-5 py-3.5">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -437,22 +437,24 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                       key={tx.id}
                       className="hover:bg-slate-50/60 transition-colors group cursor-default"
                     >
-                      {/* Transaction ID & Date */}
-                      <td className="px-5 py-4">
-                        <div className="font-mono text-xs font-bold text-slate-900">
-                          {tx.id}
-                        </div>
-                        <div className="text-[11px] text-slate-400 font-medium mt-0.5">
+                      <td className="whitespace-nowrap px-5 py-4">
+                        <div className="font-semibold text-slate-900">
                           {tx.createdAt
                             ? new Date(tx.createdAt).toLocaleDateString("en-IN", {
-                                day: "numeric",
-                                month: "short",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit"
-                              })
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric"
+                            })
                             : "—"}
                         </div>
+                        {tx.createdAt && (
+                          <div className="mt-0.5 text-[11px] text-slate-500">
+                            {new Date(tx.createdAt).toLocaleTimeString("en-IN", {
+                              hour: "2-digit",
+                              minute: "2-digit"
+                            })}
+                          </div>
+                        )}
                       </td>
 
                       {/* Customer */}
@@ -460,7 +462,7 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                         <div className="font-bold text-slate-900 leading-tight">
                           {tx.customerName}
                         </div>
-                        <div className="text-[11px] text-slate-500 font-mono">
+                        <div className="break-words text-[11px] text-slate-500">
                           {tx.customerEmail}
                         </div>
                         {tx.customerPhone && (
@@ -484,7 +486,8 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
 
                       {/* Item */}
                       <td className="px-4 py-4">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col items-start gap-1.5">
+                          <span className="text-xs font-semibold text-slate-900">{tx.item?.replace(/\s*\(ats_report\)$/i, " (ATS Report)") || "—"}</span>
                           {tx.type === "subscription" && (
                             <span className="rounded-md bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 text-[10px] font-bold">
                               Subscription
@@ -502,16 +505,15 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                           )}
                           {tx.type === "token_addon" && (
                             <span className="rounded-md bg-blue-50 text-blue-800 border border-blue-200 px-2 py-0.5 text-[10px] font-bold">
-                              Token Addon
+                              Token add-on
                             </span>
                           )}
-                          <span className="font-bold text-slate-800 text-xs">{tx.item}</span>
                         </div>
                       </td>
 
                       {/* Amount */}
-                      <td className="px-4 py-4">
-                        <span className="text-sm font-black text-slate-900">
+                      <td className="whitespace-nowrap px-4 py-4 text-right">
+                        <span className="text-sm font-bold tabular-nums text-slate-900">
                           ₹{Number(tx.amount || 0).toLocaleString("en-IN")}
                         </span>
                       </td>
@@ -524,23 +526,25 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                         </span>
                       </td>
 
-                      {/* Gateway Reference */}
-                      <td className="px-5 py-4 font-mono text-[11px] text-slate-500">
-                        <div className="flex items-center gap-1.5">
-                          <span className="truncate max-w-[140px]">{tx.gatewayRef}</span>
-                          <button
-                            type="button"
-                            onClick={(e) => handleCopy(tx.gatewayRef, e)}
-                            className="text-slate-400 hover:text-slate-700"
-                            title="Copy Gateway Ref"
-                          >
-                            {copiedText === tx.gatewayRef ? (
-                              <Check size={11} className="text-emerald-600" />
-                            ) : (
-                              <Copy size={11} />
-                            )}
-                          </button>
-                        </div>
+                      <td className="px-5 py-4 text-[11px]">
+                        <details>
+                          <summary className="cursor-pointer whitespace-nowrap rounded text-xs font-semibold text-teal-700 hover:text-teal-900 focus-visible:outline-teal-600">References</summary>
+                          <dl className="mt-2 max-w-44 space-y-2">
+                            {[["Transaction ID", tx.id], ["Gateway reference", tx.gatewayRef]].filter(([, value]) => value).map(([label, value]) => (
+                              <div key={label}>
+                                <dt className="font-semibold text-slate-600">{label}</dt>
+                                <dd className="flex items-start gap-1.5">
+                                  <span className="min-w-0 break-all font-mono text-slate-700">{value}</span>
+                                  <button type="button" onClick={(event) => handleCopy(value, event)}
+                                    aria-label={copiedText === value ? `${label} copied` : `Copy ${label.toLowerCase()}`}
+                                    className="shrink-0 p-1 text-slate-500 hover:text-teal-700">
+                                    {copiedText === value ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
+                                  </button>
+                                </dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </details>
                       </td>
                     </tr>
                   ))
