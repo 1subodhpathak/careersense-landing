@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useUser } from "@clerk/clerk-react";
 import {
@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import { FELLOWSHIP_OFFER_TEMPLATES } from "../components/dashboard/fellowshipOfferTemplates";
 
 // ── DATA ANALYST ASSET PACK ──────────────────────────────────────────
 import daSalesOverviewCard from "../Assets/data_analyst_pack/hero/sales-overview-card.svg";
@@ -618,11 +619,87 @@ const fellowshipTracksConfig = {
   },
 };
 
+const dataAnalystJobDescription = {
+  responsibilities: [
+    "Collect, clean, process, and analyze datasets to identify meaningful trends and business insights.",
+    "Develop interactive dashboards, analytical reports, and data visualizations using Power BI, Tableau, or Microsoft Excel.",
+    "Write SQL queries to extract, transform, and analyze information from databases.",
+    "Perform exploratory data analysis (EDA) and basic statistical analysis.",
+    "Use Python and relevant libraries for data manipulation, analysis, and visualization.",
+    "Monitor key performance indicators (KPIs) and prepare performance reports.",
+    "Analyze product usage, user engagement, and operational datasets to identify improvement opportunities.",
+    "Collaborate on analytical projects and communicate findings through clear reports and visualizations.",
+  ],
+  requiredSkills: [
+    "Bachelor's degree in Data Science, Computer Science, Information Technology, Statistics, Mathematics, Economics, Engineering, or a related discipline.",
+    "Good understanding of data analytics fundamentals, data cleaning, and data visualization.",
+    "Working knowledge of SQL and Microsoft Excel.",
+    "Familiarity with Power BI, Tableau, or similar business intelligence tools.",
+    "Basic knowledge of Python, particularly Pandas and NumPy.",
+    "Understanding of statistical concepts and data interpretation.",
+    "Strong analytical thinking, logical reasoning, and problem-solving abilities.",
+    "Effective communication and presentation skills.",
+  ],
+  preferredQualifications: [
+    "Academic or personal projects demonstrating practical data analytics skills.",
+    "Familiarity with Python visualization libraries such as Matplotlib or Seaborn.",
+    "Basic understanding of data modeling and relational databases.",
+    "Knowledge of business intelligence, product analytics, or A/B testing.",
+    "Relevant certifications in Data Analytics, SQL, Python, Power BI, or related technologies.",
+  ],
+  whoCanApply: [
+    "Fresh graduates seeking to start their professional careers in Data Analytics.",
+    "Candidates with 0-1 years of full-time professional experience.",
+    "Individuals with relevant academic projects, certifications, or practical analytics knowledge.",
+    "Candidates who demonstrate curiosity, analytical thinking, and a strong willingness to learn.",
+  ],
+  whyJoin: [
+    "Opportunity to contribute to practical data analytics and business intelligence projects.",
+    "Exposure to AI-driven platforms, product analytics, and emerging technologies.",
+    "Opportunities to develop technical, analytical, and professional capabilities.",
+    "Experience working on structured projects involving business challenges.",
+    "Opportunity to build a portfolio of practical data analytics work.",
+  ],
+};
+
+const fellowshipRoleDetails = {
+  "data-science": {
+    summary: "Work with real datasets to investigate business questions, build predictive models, and explain how well those models perform. Projects cover the workflow from data preparation through evaluation and presentation.",
+    required: ["Basic Python and SQL for working with datasets.", "Understanding of descriptive statistics, data cleaning, and visualization.", "Familiarity with evaluating a model on held-out data."],
+    preferred: ["Projects using Pandas, NumPy, or scikit-learn.", "Experience comparing models or presenting results in a notebook or dashboard."],
+  },
+  "artificial-intelligence": {
+    summary: "Build and evaluate AI-powered applications and automations. Projects include designing prompts, connecting models to application data and APIs, and testing outputs against the intended use case.",
+    required: ["Basic Python programming and familiarity with APIs.", "Understanding of prompts and common limitations of language model outputs.", "Ability to document tests and explain results clearly."],
+    preferred: ["A project using an LLM API, retrieval, or workflow automation.", "Familiarity with Git, Streamlit, or vector databases."],
+  },
+  "ui-ux-design": {
+    summary: "Turn user needs into usable product experiences. Projects span user research, journey mapping, wireframing, interactive prototyping, and iterating on feedback.",
+    required: ["Understanding of user-centered design and basic visual hierarchy.", "Familiarity with creating wireframes or prototypes in Figma or a similar tool.", "Ability to explain design decisions and incorporate feedback."],
+    preferred: ["A portfolio or case study showing the research and decisions behind a design.", "Experience with usability testing, accessibility, or component libraries."],
+  },
+  "app-development": {
+    summary: "Build and test mobile applications that solve practical problems. Projects include implementing screens and navigation, connecting to backend services, and preparing an app for release.",
+    required: ["Programming fundamentals and familiarity with a mobile development framework.", "Basic understanding of HTTP APIs and application state.", "Ability to use Git and troubleshoot app behavior."],
+    preferred: ["A project built with React Native or Flutter.", "Experience with Firebase, device testing, or mobile releases."],
+  },
+  "full-stack-development": {
+    summary: "Build web applications from the interface through the API and database. Projects cover implementing features across the stack, testing integrations, and deploying an application.",
+    required: ["Foundations in HTML, CSS, and JavaScript.", "Basic understanding of HTTP, REST APIs, and databases.", "Ability to use Git and debug frontend or backend code."],
+    preferred: ["A project using React or Next.js with a backend and database.", "Familiarity with automated testing, Docker, or cloud deployment."],
+  },
+};
+
 export default function DataAnalystFellowshipPage() {
-  const { user } = useUser();
   const { programId = "data-analyst" } = useParams();
+  return <FellowshipLandingPage key={programId} programId={programId} />;
+}
+
+function FellowshipLandingPage({ programId }) {
+  const { user } = useUser();
   const track = fellowshipTracksConfig[programId] || fellowshipTracksConfig["data-analyst"];
   const [heroTheme, setHeroTheme] = useState("light");
+  const jobDescriptionDialogRef = useRef(null);
   const [userPlan, setUserPlan] = useState("free");
   const [purchasedFellowships, setPurchasedFellowships] = useState([]);
 
@@ -645,6 +722,24 @@ export default function DataAnalystFellowshipPage() {
   }, [user?.id]);
 
   const isPurchased = purchasedFellowships.includes(programId) || (userPlan === "intern");
+  const isDataAnalystTrack = track === fellowshipTracksConfig["data-analyst"];
+  const role = FELLOWSHIP_OFFER_TEMPLATES[programId] || FELLOWSHIP_OFFER_TEMPLATES["data-analyst"];
+  const roleDetails = fellowshipRoleDetails[programId];
+  const jobSections = isDataAnalystTrack ? [
+    ["Key Responsibilities", dataAnalystJobDescription.responsibilities],
+    ["Required Skills & Qualifications", dataAnalystJobDescription.requiredSkills],
+    ["Preferred Qualifications", dataAnalystJobDescription.preferredQualifications],
+    ["Who Can Apply?", dataAnalystJobDescription.whoCanApply],
+    ["Why Join CareerSense?", dataAnalystJobDescription.whyJoin],
+  ] : [
+    ["Key Responsibilities", role.responsibilities],
+    ["Required Skills & Qualifications", roleDetails.required],
+    ["Preferred Qualifications", roleDetails.preferred],
+    ["Tools & Technologies", track.tools.map(({ name }) => name)],
+    ["Who Can Apply?", track.whoItsFor.map(({ title }) => title)],
+    ["Why Join CareerSense?", track.whyJoinPoints],
+  ];
+  const secondaryCtaClass = "inline-flex min-h-[50px] items-center justify-center rounded-xl border border-blue-100 bg-white px-5 text-sm font-black text-[#111a35] shadow-[0_8px_18px_rgba(7,27,73,0.07)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1577EE] active:translate-y-0";
 
   // Dynamic CTAs
   const ctaLink = isPurchased
@@ -757,12 +852,15 @@ export default function DataAnalystFellowshipPage() {
                 >
                   {heroCtaText} <ArrowRight size={16} />
                 </Link>
-                <a
-                  href="#learn-build"
-                  className="inline-flex min-h-[50px] items-center justify-center rounded-xl border border-blue-100 bg-white px-5 text-sm font-black text-[#111a35] shadow-[0_8px_18px_rgba(7,27,73,0.07)] transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-blue-50/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1577EE] active:translate-y-0"
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-controls="job-description"
+                  onClick={() => jobDescriptionDialogRef.current.showModal()}
+                  className={secondaryCtaClass}
                 >
-                  Know More
-                </a>
+                  Job Description
+                </button>
               </div>
             </div>
 
@@ -782,6 +880,127 @@ export default function DataAnalystFellowshipPage() {
           </div>
         </div>
       </section>
+
+      <dialog
+        ref={jobDescriptionDialogRef}
+        id="job-description"
+        aria-labelledby="job-description-title"
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-[1120px] max-h-none overflow-hidden rounded-2xl border border-blue-100 bg-white p-0 shadow-2xl backdrop:bg-[#071B49]/70"
+      >
+        <button
+          type="button"
+          autoFocus
+          aria-label="Close job description"
+          onClick={() => jobDescriptionDialogRef.current.close()}
+          className="absolute right-3 top-3 z-10 inline-flex size-11 items-center justify-center rounded-full bg-[#071B49] text-white ring-1 ring-white/50 hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#67e8cf]"
+        >
+          <X size={22} aria-hidden="true" />
+        </button>
+        <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
+          <div className="bg-[#071B49] px-6 py-9 pt-14 text-white sm:px-10 lg:px-14">
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#67e8cf]">Job Description</p>
+            <h2 id="job-description-title" className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
+              {role.position} <span className="text-[#9dbcfb]">{isDataAnalystTrack ? "| Fresher (Entry Level)" : "| Fellowship"}</span>
+            </h2>
+            <Link
+              to={ctaLink}
+              onClick={() => jobDescriptionDialogRef.current.close()}
+              className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-black text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#67e8cf]"
+            >
+              {heroCtaText} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <dl className="mt-7 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                ["Company", "CareerSense"],
+                ...(isDataAnalystTrack ? [
+                  ["Location", "Gurugram, Haryana, India (Remote)"],
+                  ["Experience Required", "Freshers (0 Years)"],
+                ] : []),
+                ["Program Duration", isDataAnalystTrack ? "8 Weeks" : "3 Months"],
+                ["Opportunity Type", isDataAnalystTrack ? "Data Analytics Fellowship" : `${track.name} Fellowship`],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt className="font-bold text-blue-200">{label}</dt>
+                  <dd className="mt-1 font-semibold text-white">{value}</dd>
+                </div>
+              ))}
+              <div>
+                <dt className="font-bold text-blue-200">Website</dt>
+                <dd className="mt-1"><a className="font-semibold text-white underline decoration-[#67e8cf] underline-offset-4 hover:text-[#67e8cf]" href="https://careersenseai.com/" target="_blank" rel="noreferrer">careersenseai.com</a></dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="space-y-12 px-6 py-10 text-slate-600 sm:px-10 lg:px-14 lg:py-14">
+            <div className="grid gap-10 lg:grid-cols-2">
+              <article>
+                <h3 className="text-xl font-black text-[#071B49]">About CareerSense</h3>
+                <div className="mt-4 space-y-4 leading-7">
+                  <p>CareerSense is an AI-powered career-readiness platform designed to help students, graduates, and professionals make informed career decisions and build successful careers.</p>
+                  <p>Our integrated platform combines AI-powered career assessments, ATS resume analysis, professional resume building, interview preparation, skill certifications, and personalized career development tools.</p>
+                  <p>At CareerSense, we leverage technology, data, and artificial intelligence to make career preparation more accessible, measurable, and effective.</p>
+                </div>
+              </article>
+              <article>
+                <h3 className="text-xl font-black text-[#071B49]">About the Role</h3>
+                {isDataAnalystTrack ? (
+                  <div className="mt-4 space-y-4 leading-7">
+                    <p>We are looking for motivated and detail-oriented fresh graduates to join our Data Analytics initiative at CareerSense.</p>
+                    <p>This opportunity is ideal for individuals who are passionate about working with data, solving business problems, discovering meaningful insights, and building a career in Data Analytics.</p>
+                    <p>Selected candidates will work on structured analytics projects involving datasets, analytical reports, interactive dashboards, business trends, and data-driven decision-making.</p>
+                    <p>The role provides exposure to product analytics, business intelligence, user behavior analysis, and AI-powered technology solutions.</p>
+                  </div>
+                ) : (
+                  <p className="mt-4 leading-7">{roleDetails.summary}</p>
+                )}
+              </article>
+            </div>
+
+            {jobSections.map(([title, items]) => (
+              <article key={title}>
+                <h3 className="text-xl font-black text-[#071B49]">{title}</h3>
+                <ul className="mt-5 grid gap-x-10 gap-y-3 md:grid-cols-2">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-3 leading-7">
+                      <CheckCircle2 className="mt-1.5 h-4 w-4 shrink-0 text-[#0a9b80]" aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+
+            {isDataAnalystTrack ? (
+              <div className="grid gap-8 border-t border-blue-100 pt-10 md:grid-cols-2">
+                <article>
+                  <h3 className="text-xl font-black text-[#071B49]">Program Details</h3>
+                  <p className="mt-4 leading-7">This is an 8-week Data Analytics project-based development Fellowship program.</p>
+                </article>
+                <article>
+                  <h3 className="text-xl font-black text-[#071B49]">Application Process</h3>
+                  <div className="mt-4 space-y-3 leading-7">
+                    <p>Interested candidates are invited to apply through LinkedIn or other job portals by submitting their updated resumes.</p>
+                    <p>Candidates with relevant academic projects, technical certifications, and demonstrated analytical capabilities are encouraged to apply.</p>
+                  </div>
+                </article>
+              </div>
+            ) : (
+              <div className="grid gap-8 border-t border-blue-100 pt-10 md:grid-cols-2">
+                <article>
+                  <h3 className="text-xl font-black text-[#071B49]">Program Details</h3>
+                  <p className="mt-4 leading-7">This three-month fellowship includes hands-on projects and a capstone for the {track.name} track.</p>
+                </article>
+                <article>
+                  <h3 className="text-xl font-black text-[#071B49]">Application Process</h3>
+                  <p className="mt-4 leading-7">Use the button at the top of this job description to {isPurchased ? "open your fellowship workspace" : "start your fellowship application"}.</p>
+                </article>
+              </div>
+            )}
+
+            <p className="border-t border-blue-100 pt-8 text-center font-black text-[#071B49]">CareerSense <span className="text-[#1577EE]">| Empowering Careers Through AI and Innovation</span></p>
+          </div>
+        </div>
+      </dialog>
 
       {/* ── 2. WHAT YOU'LL LEARN & BUILD ─────────────────────────────────── */}
       <section id="learn-build" className="py-16 px-5 sm:px-8 lg:px-12">

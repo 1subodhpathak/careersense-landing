@@ -226,6 +226,8 @@ export const footerColumns = [
       { label: "Career Score Check", href: "/career-gps" },
       { label: "LinkedIn Optimizer", href: "/linkedin-optimizer" },
       { label: "AI Resume Builder", href: "https://resume.careersenseai.com/", external: true },
+      { label: "Resume Examples", href: "https://resume.careersenseai.com/resume-examples", external: true },
+      { label: "Resume Guides", href: "https://resume.careersenseai.com/resume-guides", external: true },
       { label: "ATS Score Checker", href: "https://ats.careersenseai.com/", external: true },
       { label: "Cover Letter Builder", href: "https://coverletter.careersenseai.com/", external: true },
     ],
@@ -243,6 +245,8 @@ export const footerColumns = [
   {
     title: "CareerSense",
     links: [
+      { label: "Services", href: "/services" },
+      { label: "Pricing & Plans", href: "/pricing" },
       { label: "How It Works", href: "/#how-it-works" },
       { label: "Explore All Tools", href: "/#career-tools" },
       { label: "Frequently Asked Questions", href: "/#faq" },

@@ -21,6 +21,40 @@ const SITE_LABELS = {
   certifi: { label: "Certifi", badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200" }
 };
 
+const PAGE_NAMES = {
+  "/admin": "Admin Dashboard",
+  "/dashboard": "Candidate Dashboard",
+  "/career-gps": "Career GPS",
+  "/linkedin-optimizer": "LinkedIn Optimizer",
+  "/cart": "Cart",
+  "/checkout": "Checkout",
+  "/pricing": "Pricing",
+  "/fellowships/apply": "Fellowship Application",
+  "/partner-program/apply": "Partner Program Application",
+};
+
+function pageName({ site, path, pageTitle }) {
+  if (!path) return pageTitle || "Unknown page";
+  const [pathname, query] = path.split("#", 1)[0].split("?");
+  const route = pathname.replace(/\/+$/, "") || "/";
+  const readable = (slug) => slug.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, (letter) => letter.toUpperCase());
+
+  if (route === "/") return site === "careersense" ? "Home" : SITE_LABELS[site]?.label || "Home";
+  if (route === "/dashboard") {
+    const tab = new URLSearchParams(query).get("tab")?.trim();
+    if (tab) return `Dashboard · ${tab}`;
+  }
+  if (PAGE_NAMES[route]) return PAGE_NAMES[route];
+
+  const fellowship = route.match(/^\/fellowships\/([^/]+)(\/apply)?$/);
+  if (fellowship) {
+    const program = fellowship[1] === "ui-ux-design" ? "UI/UX Design" : readable(fellowship[1]);
+    return `${program} Fellowship${fellowship[2] ? " Application" : ""}`;
+  }
+  if (/^\/(u|public-profile)\//.test(route)) return "Public Profile";
+  return pageTitle?.trim() || readable(route.split("/").filter(Boolean).at(-1) || "Page");
+}
+
 export default function VisitorLogsHub({ adminEmail = "" }) {
   const [visits, setVisits] = useState([]);
   const [summary, setSummary] = useState({
@@ -164,7 +198,7 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
             <Layers size={15} className="text-amber-600" />
           </div>
           <div className="mt-2 text-base font-black text-slate-900 truncate" title={topPageEntry?.path || "-"}>
-            {topPageEntry ? topPageEntry.path : "—"}
+            {topPageEntry ? pageName(topPageEntry) : "—"}
           </div>
           <div className="text-[11px] text-slate-400 mt-0.5">
             {topPageEntry ? `${SITE_LABELS[topPageEntry.site]?.label || topPageEntry.site} • ${topPageEntry.visits} visits` : "No visits yet"}
@@ -184,11 +218,10 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
                   key={key}
                   type="button"
                   onClick={() => setSiteFilter(key)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    siteFilter === key
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold transition cursor-pointer ${siteFilter === key
                       ? "bg-[#0b132b] text-teal-300 shadow-2xs"
                       : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
+                    }`}
                 >
                   {cfg.label} ({count})
                 </button>
@@ -207,11 +240,10 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
                 key={d.id}
                 type="button"
                 onClick={() => setDaysFilter(d.id)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
-                  daysFilter === d.id
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${daysFilter === d.id
                     ? "bg-teal-600 text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
+                  }`}
               >
                 {d.label}
               </button>
@@ -237,18 +269,16 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
               <button
                 type="button"
                 onClick={() => setViewMode("journeys")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  viewMode === "journeys" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
-                }`}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${viewMode === "journeys" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+                  }`}
               >
                 User Journeys ({summary.userJourneys?.length || 0})
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode("feed")}
-                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
-                  viewMode === "feed" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
-                }`}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${viewMode === "feed" ? "bg-white text-slate-900 shadow-2xs" : "text-slate-500 hover:text-slate-800"
+                  }`}
               >
                 Live Visit Feed ({visits.length})
               </button>
@@ -277,29 +307,35 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
       </div>
 
       {/* Top Pages Summary */}
-      {summary.topPages && summary.topPages.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-2.5">
-          <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Top Visited Pages</h3>
-          <div className="flex flex-wrap gap-2">
-            {summary.topPages.map((p, idx) => {
-              const cfg = SITE_LABELS[p.site] || SITE_LABELS.all;
-              return (
-                <div
-                  key={`${p.site}-${p.path}-${idx}`}
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs"
-                >
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cfg.badgeClass}`}>
-                    {cfg.label}
-                  </span>
-                  <span className="font-mono font-semibold text-slate-800">{p.path}</span>
-                  <span className="text-[11px] font-bold text-teal-700">
-                    {p.visits} visits ({p.uniqueUsers} users)
-                  </span>
-                </div>
-              );
-            })}
+      {summary.topPages?.length > 0 && (
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <h3 className="px-4 py-3 text-sm font-bold text-slate-900">Most visited pages</h3>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th scope="col" className="px-4 py-2">Page</th>
+                  <th scope="col" className="px-4 py-2">Site</th>
+                  <th scope="col" className="px-4 py-2 text-right">Visits</th>
+                  <th scope="col" className="px-4 py-2 text-right">Unique users</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {summary.topPages.map((p, idx) => {
+                  const cfg = SITE_LABELS[p.site] || SITE_LABELS.all;
+                  return (
+                    <tr key={`${p.site}-${p.path}-${idx}`}>
+                      <th scope="row" title={p.path} className="break-words px-4 py-2.5 font-semibold text-slate-900">{pageName(p)}</th>
+                      <td className="px-4 py-2.5 text-slate-600">{cfg.label}</td>
+                      <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{p.visits}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums text-slate-600">{p.uniqueUsers}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Main Content Table */}
@@ -359,12 +395,12 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
                               <span
                                 key={`${pg.site}-${pg.path}-${idx}`}
                                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px]"
-                                title={new Date(pg.visitedAt).toLocaleString("en-IN")}
+                                title={`${pg.path} · ${new Date(pg.visitedAt).toLocaleString("en-IN")}`}
                               >
-                                <span className={`font-bold text-[9.5px] uppercase ${cfg.badgeClass} px-1.5 rounded`}>
+                                {(u.sitesVisited || []).length > 1 && <span className={`font-semibold text-[10px] ${cfg.badgeClass} px-1.5 rounded`}>
                                   {cfg.label}
-                                </span>
-                                <span className="font-mono text-slate-700">{pg.path}</span>
+                                </span>}
+                                <span className="break-words text-slate-700">{pageName(pg)}</span>
                               </span>
                             );
                           })}
@@ -392,14 +428,13 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
                   <th className="py-3 px-4">Time</th>
                   <th className="py-3 px-4">Candidate</th>
                   <th className="py-3 px-4">Site</th>
-                  <th className="py-3 px-4">Page Path</th>
-                  <th className="py-3 px-4">Page Title</th>
+                  <th className="py-3 px-4">Page</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
                 {visits.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-10 text-center text-slate-400">
+                    <td colSpan={4} className="py-10 text-center text-slate-400">
                       No page visits recorded for this filter yet.
                     </td>
                   </tr>
@@ -426,7 +461,7 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
                             {cfg.label}
                           </span>
                         </td>
-                        <td className="py-2.5 px-4 font-mono text-slate-800">
+                        <td title={v.path} className="py-2.5 px-4 font-medium text-slate-800">
                           {v.fullUrl ? (
                             <a
                               href={v.fullUrl}
@@ -434,15 +469,12 @@ export default function VisitorLogsHub({ adminEmail = "" }) {
                               rel="noopener noreferrer"
                               className="inline-flex items-center gap-1 text-teal-700 hover:underline"
                             >
-                              <span>{v.path}</span>
+                              <span className="break-words">{pageName(v)}</span>
                               <ExternalLink size={11} />
                             </a>
                           ) : (
-                            v.path
+                            pageName(v)
                           )}
-                        </td>
-                        <td className="py-2.5 px-4 text-slate-500 truncate max-w-xs" title={v.pageTitle}>
-                          {v.pageTitle || "—"}
                         </td>
                       </tr>
                     );
