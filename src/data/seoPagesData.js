@@ -637,79 +637,184 @@ export const renderPage = (baseHtml, page) => {
   } else if (page.path === '/services') {
     pageContent = `
       ${getProductionNavbarHtml()}
-      <main class="py-14 px-5 sm:px-6 lg:px-10 max-w-[1320px] mx-auto">
-        <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-white text-blue-800 border border-slate-200 shadow-sm">
-          AI Career &amp; Campus Services
-        </div>
-        <h1 class="mt-5 max-w-4xl text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl">
-          End-to-End <span class="bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-600 bg-clip-text text-transparent">AI Career Services</span> for Job Seekers, Professionals &amp; Campuses
-        </h1>
-        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base">
-          From ATS-ready resumes and keyword diagnostics to verifiable skill certifications, 12-week industry fellowships, and campus placement dashboards&mdash;every service works together from one unified platform.
-        </p>
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          <a href="/pricing" class="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-cyan-500 via-teal-500 to-blue-600 px-6 text-xs font-bold text-white shadow-sm">Explore Pricing &amp; Plans</a>
-          <a href="/career-gps" class="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 text-xs font-bold text-slate-800">Start Free Career Diagnostic</a>
-        </div>
-
-        <section class="mt-12">
-          <h2 class="text-2xl font-extrabold tracking-tight text-slate-950">Job Application &amp; Personal Branding Suite</h2>
-          <p class="mt-2 text-sm text-slate-600">Everything you need to pass automated applicant tracking filters and stand out to hiring managers.</p>
-          <div class="mt-6 grid gap-6 md:grid-cols-2">
-            <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <h3 class="text-lg font-extrabold text-slate-950">AI Resume Builder</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-600">Build ATS-compliant, recruiter-ready resumes from scratch or import your existing PDF/DOCX to tailor bullets for specific job descriptions.</p>
-              <div class="mt-4 flex flex-wrap gap-4 text-xs font-bold">
-                <a href="https://resume.careersenseai.com/" class="text-cyan-700 underline">Open Resume Builder</a>
-                <a href="https://resume.careersenseai.com/resume-examples" class="text-slate-600 underline">Resume Examples</a>
-                <a href="https://resume.careersenseai.com/resume-guides" class="text-slate-600 underline">Resume Guides</a>
+      <main>
+        <section class="relative overflow-hidden border-b border-slate-200/80 bg-[linear-gradient(145deg,#eef6ff_0%,#e4f0ff_48%,#f5f9ff_100%)] py-14 sm:py-18 lg:py-20 text-slate-950">
+          <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:px-8">
+            <div>
+              <div class="inline-flex items-center gap-2 rounded-full border border-[#0EA8B9]/30 bg-[#0EA8B9]/10 px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#0993A3]">
+                <span class="h-2 w-2 rounded-full bg-[#0EA8B9]"></span>
+                CareerSense AI Suite &amp; Services
+              </div>
+              <h1 class="mt-5 text-[34px] font-black leading-[1.08] tracking-tight sm:text-[44px] lg:text-[50px]">
+                <span class="block">One AI Career Platform.</span>
+                <span class="block bg-gradient-to-r from-[#0EA8B9] via-[#06B6D4] to-[#2563EB] bg-clip-text text-transparent">Every Service You Need</span>
+                <span class="block">to Get Hired.</span>
+              </h1>
+              <p class="mt-5 max-w-xl text-[15px] font-medium leading-7 text-slate-600">
+                From ATS-ready resumes, keyword checks, and personalized cover letters to verifiable skill certifications, 12-week fellowships, and campus placement analytics&mdash;all powered by one unified token wallet.
+              </p>
+              <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <a href="/pricing" class="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-6 text-xs font-extrabold text-white shadow-[0_12px_28px_rgba(14,168,185,0.28)] sm:text-sm">Explore Pricing &amp; Plans &rarr;</a>
+                <a href="/career-gps" class="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-6 text-xs font-extrabold text-slate-900 sm:text-sm">Start Free Career GPS</a>
               </div>
             </div>
-            <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <h3 class="text-lg font-extrabold text-slate-950">ATS Score &amp; Keyword Checker</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-600">Benchmark your resume directly against any target job description to uncover missing keywords, parsing errors, and role-fit gaps before applying.</p>
-              <a href="https://ats.careersenseai.com/" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">Check ATS Score</a>
-            </div>
-            <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <h3 class="text-lg font-extrabold text-slate-950">AI Cover Letter Builder</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-600">Generate personalized, role-aligned cover letters in seconds by combining your resume strengths with the hiring company's requirements.</p>
-              <a href="https://coverletter.careersenseai.com/" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">Create Cover Letter</a>
-            </div>
-            <div class="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
-              <h3 class="text-lg font-extrabold text-slate-950">LinkedIn Profile Optimizer</h3>
-              <p class="mt-2 text-sm leading-relaxed text-slate-600">Calibrate your LinkedIn headline, About section, and experience bullets to rank higher in LinkedIn Recruiter keyword searches.</p>
-              <a href="/linkedin-optimizer" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">Optimize LinkedIn</a>
+
+            <div class="rounded-[22px] border border-cyan-200/90 bg-white/95 p-6 text-[#071536] shadow-[0_24px_60px_rgba(7,26,56,0.18)]">
+              <div class="flex items-center justify-between gap-2 border-b border-slate-200 pb-4">
+                <div>
+                  <p class="text-[10px] font-black uppercase tracking-[0.14em] text-[#0EA8B9]">Unified Career Ecosystem</p>
+                  <p class="mt-1 text-lg font-black tracking-tight">6 AI Tools + Fellowships + Campus</p>
+                </div>
+                <span class="rounded-md bg-[#DDF7F5] px-2.5 py-1 text-[10px] font-black uppercase tracking-wider text-[#087F8A]">30K Free Tokens</span>
+              </div>
+              <div class="mt-5 grid gap-3 sm:grid-cols-2">
+                <a href="https://resume.careersenseai.com/" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-cyan-400">
+                  <p class="text-xs font-extrabold">AI Resume Builder</p>
+                  <p class="text-[10px] text-slate-500">resume.careersenseai.com</p>
+                </a>
+                <a href="https://ats.careersenseai.com/" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-cyan-400">
+                  <p class="text-xs font-extrabold">ATS Score Checker</p>
+                  <p class="text-[10px] text-slate-500">ats.careersenseai.com</p>
+                </a>
+                <a href="https://coverletter.careersenseai.com/" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-cyan-400">
+                  <p class="text-xs font-extrabold">Cover Letter AI</p>
+                  <p class="text-[10px] text-slate-500">coverletter.careersenseai.com</p>
+                </a>
+                <a href="https://certifi.careersenseai.com/" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-cyan-400">
+                  <p class="text-xs font-extrabold">Skill Certification</p>
+                  <p class="text-[10px] text-slate-500">certifi.careersenseai.com</p>
+                </a>
+                <a href="/career-gps" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-cyan-400">
+                  <p class="text-xs font-extrabold">Career GPS Score</p>
+                  <p class="text-[10px] text-slate-500">/career-gps</p>
+                </a>
+                <a href="/fellowships/data-analyst" class="rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-cyan-400">
+                  <p class="text-xs font-extrabold">Data Analyst Track</p>
+                  <p class="text-[10px] text-slate-500">/fellowships/data-analyst</p>
+                </a>
+              </div>
             </div>
           </div>
         </section>
 
-        <section class="mt-12">
-          <h2 class="text-2xl font-extrabold tracking-tight text-slate-950">Career Diagnostics, Skill Certification &amp; Fellowships</h2>
-          <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 class="text-base font-extrabold text-slate-950">Career GPS Diagnostic</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-600">Evaluate your employability across resume quality, ATS alignment, and interview readiness for a personalized 3-step roadmap.</p>
-              <a href="/career-gps" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">Start Career GPS</a>
+        <section class="border-b border-slate-200 bg-white">
+          <div class="mx-auto grid max-w-7xl grid-cols-2 gap-6 px-4 py-8 sm:px-6 lg:grid-cols-4 lg:px-8">
+            <div><p class="text-2xl font-black text-[#0EA8B9] sm:text-3xl">6+</p><p class="mt-1 text-xs font-semibold text-slate-600">Integrated AI Career Tools</p></div>
+            <div><p class="text-2xl font-black text-[#0EA8B9] sm:text-3xl">100%</p><p class="mt-1 text-xs font-semibold text-slate-600">ATS-Friendly PDF Exports</p></div>
+            <div><p class="text-2xl font-black text-[#0EA8B9] sm:text-3xl">12 Weeks</p><p class="mt-1 text-xs font-semibold text-slate-600">Mentor-Led Fellowships</p></div>
+            <div><p class="text-2xl font-black text-[#0EA8B9] sm:text-3xl">30,000</p><p class="mt-1 text-xs font-semibold text-slate-600">Free Starting AI Tokens</p></div>
+          </div>
+        </section>
+
+        <section class="bg-[#f4f8ff] py-16 text-slate-950 sm:py-20">
+          <div class="mx-auto max-w-[1320px] px-5 sm:px-6">
+            <div class="max-w-3xl">
+              <span class="inline-flex items-center gap-2 rounded-full border border-cyan-200 bg-cyan-50 px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-widest text-cyan-800">Core AI Career Services</span>
+              <h2 class="mt-4 text-[30px] font-black leading-tight tracking-tight sm:text-[38px]">
+                Specialized Tools Built for <span class="bg-gradient-to-r from-[#0EA8B9] via-[#06B6D4] to-[#2563EB] bg-clip-text text-transparent">Every Hiring Stage</span>
+              </h2>
+              <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">Launch any tool with your single CareerSense account&mdash;whether you are writing your first resume, beating ATS filters, or verifying technical skills.</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 class="text-base font-extrabold text-slate-950">Verifiable Skill Certification</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-600">Validate technical and analytical competencies through AI-proctored assessments and earn cryptographically verifiable certificates.</p>
-              <a href="https://certifi.careersenseai.com/" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">Explore Certifications</a>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 class="text-base font-extrabold text-slate-950">12-Week Tech &amp; Data Fellowships</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-600">Transition from fundamentals to job-ready specialist with production-grade capstones, weekly mentor reviews, and offer letters.</p>
-              <a href="/fellowships/data-analyst" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">View Data Analyst Track</a>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h3 class="text-base font-extrabold text-slate-950">Placement Readiness for Campuses</h3>
-              <p class="mt-2 text-xs leading-relaxed text-slate-600">Equip placement cells and student leaders with batch readiness analytics, standardized assessments, and the Campus Partner Program.</p>
-              <a href="/partner-program" class="mt-4 inline-block text-xs font-bold text-cyan-700 underline">Explore Partner Program</a>
+
+            <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <article class="relative flex h-[315px] flex-col justify-between overflow-hidden rounded-[26px] bg-slate-950 p-5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
+                <div class="absolute left-5 top-5 h-1 w-16 rounded-full bg-gradient-to-r from-cyan-400 to-teal-400"></div>
+                <div>
+                  <div class="flex justify-end"><span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-100">LIVE</span></div>
+                  <h3 class="mt-8 text-[22px] font-black leading-[1.12] text-white">AI Resume Builder</h3>
+                  <p class="mt-2 text-[12px] leading-5 text-white/80">Build ATS-compliant, recruiter-ready resumes from scratch or import your PDF/DOCX to tailor bullets for target job descriptions.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <a href="https://resume.careersenseai.com/" class="inline-flex items-center justify-center rounded-xl bg-cyan-400 px-4 py-2.5 text-[13px] font-extrabold text-slate-950">Open Resume Builder &rarr;</a>
+                  <a href="https://resume.careersenseai.com/resume-examples" class="text-[11px] font-bold text-white/75 underline">Resume Examples</a>
+                  <a href="https://resume.careersenseai.com/resume-guides" class="text-[11px] font-bold text-white/75 underline">Resume Guides</a>
+                </div>
+              </article>
+
+              <article class="relative flex h-[315px] flex-col justify-between overflow-hidden rounded-[26px] bg-slate-950 p-5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
+                <div class="absolute left-5 top-5 h-1 w-16 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400"></div>
+                <div>
+                  <div class="flex justify-end"><span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-100">LIVE</span></div>
+                  <h3 class="mt-8 text-[22px] font-black leading-[1.12] text-white">ATS Score &amp; Keyword Checker</h3>
+                  <p class="mt-2 text-[12px] leading-5 text-white/80">Compare your resume directly with any job description to uncover missing keywords, formatting flaws, and role-fit gaps before applying.</p>
+                </div>
+                <div><a href="https://ats.careersenseai.com/" class="inline-flex items-center justify-center rounded-xl bg-emerald-500 px-4 py-2.5 text-[13px] font-extrabold text-white">Check ATS Score &rarr;</a></div>
+              </article>
+
+              <article class="relative flex h-[315px] flex-col justify-between overflow-hidden rounded-[26px] bg-slate-950 p-5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
+                <div class="absolute left-5 top-5 h-1 w-16 rounded-full bg-gradient-to-r from-orange-400 to-amber-400"></div>
+                <div>
+                  <div class="flex justify-end"><span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-100">LIVE</span></div>
+                  <h3 class="mt-8 text-[22px] font-black leading-[1.12] text-white">AI Cover Letter Builder</h3>
+                  <p class="mt-2 text-[12px] leading-5 text-white/80">Generate personalized, role-aligned cover letters in seconds by combining your resume strengths with company requirements.</p>
+                </div>
+                <div><a href="https://coverletter.careersenseai.com/" class="inline-flex items-center justify-center rounded-xl bg-orange-500 px-4 py-2.5 text-[13px] font-extrabold text-white">Create Cover Letter &rarr;</a></div>
+              </article>
+
+              <article class="relative flex h-[315px] flex-col justify-between overflow-hidden rounded-[26px] bg-slate-950 p-5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
+                <div class="absolute left-5 top-5 h-1 w-16 rounded-full bg-gradient-to-r from-blue-400 to-indigo-400"></div>
+                <div>
+                  <div class="flex justify-end"><span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-100">LIVE</span></div>
+                  <h3 class="mt-8 text-[22px] font-black leading-[1.12] text-white">Verifiable Skill Certification</h3>
+                  <p class="mt-2 text-[12px] leading-5 text-white/80">Validate technical and analytical competencies through AI-proctored assessments and earn cryptographically verifiable certificates.</p>
+                </div>
+                <div><a href="https://certifi.careersenseai.com/" class="inline-flex items-center justify-center rounded-xl bg-indigo-500 px-4 py-2.5 text-[13px] font-extrabold text-white">Get Free Certification &rarr;</a></div>
+              </article>
+
+              <article class="relative flex h-[315px] flex-col justify-between overflow-hidden rounded-[26px] bg-slate-950 p-5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
+                <div class="absolute left-5 top-5 h-1 w-16 rounded-full bg-gradient-to-r from-sky-400 to-blue-500"></div>
+                <div>
+                  <div class="flex justify-end"><span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-100">LIVE</span></div>
+                  <h3 class="mt-8 text-[22px] font-black leading-[1.12] text-white">LinkedIn Profile Optimizer</h3>
+                  <p class="mt-2 text-[12px] leading-5 text-white/80">Calibrate your LinkedIn headline, About section, and experience bullets to rank higher in LinkedIn Recruiter keyword searches.</p>
+                </div>
+                <div><a href="/linkedin-optimizer" class="inline-flex items-center justify-center rounded-xl bg-sky-500 px-4 py-2.5 text-[13px] font-extrabold text-white">Optimize LinkedIn &rarr;</a></div>
+              </article>
+
+              <article class="relative flex h-[315px] flex-col justify-between overflow-hidden rounded-[26px] bg-slate-950 p-5 text-white shadow-[0_18px_48px_rgba(15,23,42,0.18)]">
+                <div class="absolute left-5 top-5 h-1 w-16 rounded-full bg-gradient-to-r from-violet-400 to-indigo-400"></div>
+                <div>
+                  <div class="flex justify-end"><span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/35 bg-emerald-400/18 px-4 py-1.5 text-[10px] font-black uppercase tracking-[0.22em] text-emerald-100">LIVE</span></div>
+                  <h3 class="mt-8 text-[22px] font-black leading-[1.12] text-white">AI Interview Simulator</h3>
+                  <p class="mt-2 text-[12px] leading-5 text-white/80">Practice realistic technical and behavioral interview rounds and sharpen your answers with structured AI feedback.</p>
+                </div>
+                <div><a href="/interview-simulator" class="inline-flex items-center justify-center rounded-xl bg-blue-500 px-4 py-2.5 text-[13px] font-extrabold text-white">Open Simulator &rarr;</a></div>
+              </article>
             </div>
           </div>
         </section>
 
-        ${renderFaqSectionHtml(page)}
+        <section class="mx-auto max-w-[1320px] px-5 py-16 sm:px-6">
+          <div class="max-w-2xl">
+            <p class="text-xs font-black uppercase tracking-widest text-[#0EA8B9]">Programs &amp; Institutional Solutions</p>
+            <h2 class="mt-2 text-[30px] font-black leading-tight tracking-tight text-slate-950 sm:text-[36px]">Guided Career Acceleration &amp; Campus Readiness</h2>
+          </div>
+          <div class="mt-9 grid gap-6 lg:grid-cols-3">
+            <div class="flex flex-col justify-between rounded-[22px] border border-slate-200 bg-white p-7 shadow-sm">
+              <div>
+                <h3 class="text-xl font-black text-slate-950">Career GPS Readiness Score</h3>
+                <p class="mt-2 text-xs leading-6 text-slate-600">Benchmark your employability across resume quality, ATS alignment, skill proof, and interview readiness&mdash;and get a prioritized 3-step roadmap.</p>
+              </div>
+              <a href="/career-gps" class="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-5 text-xs font-extrabold text-white">Start Career GPS &rarr;</a>
+            </div>
+            <div class="flex flex-col justify-between rounded-[22px] border border-slate-200 bg-white p-7 shadow-sm">
+              <div>
+                <h3 class="text-xl font-black text-slate-950">Data Analyst &amp; Tech Fellowships</h3>
+                <p class="mt-2 text-xs leading-6 text-slate-600">Move from fundamentals to job-ready specialist with SQL, Python, Power BI, production capstones, weekly mentor reviews, and an official offer letter.</p>
+              </div>
+              <a href="/fellowships/data-analyst" class="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-5 text-xs font-extrabold text-white">Explore Fellowship &rarr;</a>
+            </div>
+            <div class="flex flex-col justify-between rounded-[22px] border border-slate-200 bg-white p-7 shadow-sm">
+              <div>
+                <h3 class="text-xl font-black text-slate-950">Campus &amp; Partner Solutions</h3>
+                <p class="mt-2 text-xs leading-6 text-slate-600">Equip placement cells and student leaders with batch-wide ATS readiness analytics, cohort skill verification, and 1,000,000 monthly AI tokens.</p>
+              </div>
+              <a href="/partner-program" class="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-5 text-xs font-extrabold text-white">Join Partner Program &rarr;</a>
+            </div>
+          </div>
+
+          ${renderFaqSectionHtml(page)}
+        </section>
       </main>
       ${getProductionFooterHtml()}
     `;
