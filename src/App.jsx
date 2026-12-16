@@ -8,6 +8,13 @@ import PartnerProgramPage from "./pages/PartnerProgramPage";
 import DataAnalystFellowshipPage from "./pages/DataAnalystFellowshipPage";
 import PricingPage from "./pages/PricingPage";
 import ServicesPage from "./pages/ServicesPage";
+import ResumeExamplesIndexPage from "./pages/ResumeExamplesIndexPage";
+import ResumeGuidesIndexPage from "./pages/ResumeGuidesIndexPage";
+import {
+  RESUME_EXAMPLE_ROLES,
+  STUDENT_RESUME_EXAMPLES,
+  RESUME_TEMPLATE_EXAMPLES,
+} from "./data/resumeExampleSeo";
 import WelcomeTokensModal from "./components/common/WelcomeTokensModal";
 import PageVisitTracker from "./components/common/PageVisitTracker";
 
@@ -59,6 +66,35 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesPage />} />
         <Route path="/pricing" element={<PricingPage />} />
+        <Route
+          path="/resume-examples"
+          element={<ResumeExamplesIndexPage examples={RESUME_EXAMPLE_ROLES} />}
+        />
+        <Route
+          path="/student-resume-examples"
+          element={
+            <ResumeExamplesIndexPage
+              examples={STUDENT_RESUME_EXAMPLES}
+              title="Student and Fresher Resume Examples"
+              description="Explore editable resume samples for college students, freshers, interns, final-year candidates, and students from leading Indian institutes."
+              eyebrow="Student resume library"
+              canonical="/student-resume-examples"
+            />
+          }
+        />
+        <Route
+          path="/resume-templates"
+          element={
+            <ResumeExamplesIndexPage
+              examples={RESUME_TEMPLATE_EXAMPLES}
+              title="Resume Templates for Every Application"
+              description="Choose an editable ATS-friendly, one-page, modern, professional, or academic resume template and customize it in CareerSense."
+              eyebrow="Resume template library"
+              canonical="/resume-templates"
+            />
+          }
+        />
+        <Route path="/resume-guides" element={<ResumeGuidesIndexPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/checkout" element={<CartPage />} />
         <Route path="/unsubscribe" element={<UnsubscribePage />} />

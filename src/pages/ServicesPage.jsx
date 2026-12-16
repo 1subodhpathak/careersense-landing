@@ -53,8 +53,8 @@ const CORE_TOOLS = [
     buttonClass: "bg-cyan-400 text-slate-950 hover:bg-cyan-300",
     badgeText: "LIVE",
     subLinks: [
-      { label: "Resume Examples", href: "https://resume.careersenseai.com/resume-examples" },
-      { label: "Resume Guides", href: "https://resume.careersenseai.com/resume-guides" },
+      { label: "Resume Examples", href: "/resume-examples" },
+      { label: "Resume Guides", href: "/resume-guides" },
     ],
   },
   {

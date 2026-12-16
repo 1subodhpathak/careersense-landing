@@ -49,7 +49,7 @@ function PartnerPassCard({ isDark }) {
   );
 }
 
-export default function PartnerHeroSection({ applyLink = DEFAULT_APPLY_LINK, isDark = false }) {
+export default function PartnerHeroSection({ applyLink = DEFAULT_APPLY_LINK, isPartner = false, isDark = false }) {
   const highlights = [
     "Real startup experience",
     "Mentorship from founders",
@@ -121,7 +121,7 @@ export default function PartnerHeroSection({ applyLink = DEFAULT_APPLY_LINK, isD
               href={applyLink}
               className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#0EA8B9]/25 transition hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 text-center"
             >
-              <span>Apply Now & Become a Partner</span>
+              <span>{isPartner ? "Partner Workspace" : "Apply Now & Become a Partner"}</span>
               <ArrowRight className="h-4 w-4 shrink-0" />
             </a>
 

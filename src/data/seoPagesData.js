@@ -1,4 +1,12 @@
 /* global process */
+import {
+  RESUME_EXAMPLE_ROLES,
+  STUDENT_RESUME_EXAMPLES,
+  RESUME_TEMPLATE_EXAMPLES,
+} from './resumeExampleSeo.js';
+import { RESUME_GUIDES } from './resumeGuideSeo.js';
+
+const RESUME_BUILDER_ORIGIN = 'https://resume.careersenseai.com';
 
 export const siteUrl = String(
   (typeof process !== 'undefined' && (process.env?.SITE_URL || process.env?.VITE_SITE_URL)) ||
@@ -360,6 +368,94 @@ export const pages = [
       ],
     },
   },
+  {
+    path: '/resume-examples',
+    title: 'Professional Resume Examples by Job | CareerSense',
+    description: 'Explore professional resume examples by job, including doctor, actor, SQL developer, data analyst, teacher, accountant, and more.',
+    keywords: 'resume examples, professional resume examples, job resume samples, ATS resume examples, CareerSense',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Professional Resume Examples by Job',
+      description: 'Explore professional resume examples by job, including doctor, actor, SQL developer, data analyst, teacher, accountant, and more.',
+      url: `${siteUrl}/resume-examples`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: RESUME_EXAMPLE_ROLES.map((example, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `${example.role} Resume Example`,
+          url: `${RESUME_BUILDER_ORIGIN}${example.path}`,
+        })),
+      },
+    },
+  },
+  {
+    path: '/student-resume-examples',
+    title: 'Student and Fresher Resume Examples | CareerSense',
+    description: 'Explore editable resume samples for college students, freshers, interns, final-year candidates, and students from leading Indian institutes.',
+    keywords: 'student resume examples, fresher resume, internship resume, IIT resume, IIM resume, CareerSense',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Student and Fresher Resume Examples',
+      description: 'Explore editable resume samples for college students, freshers, interns, final-year candidates, and students from leading Indian institutes.',
+      url: `${siteUrl}/student-resume-examples`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: STUDENT_RESUME_EXAMPLES.map((example, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `${example.role} Resume Example`,
+          url: `${RESUME_BUILDER_ORIGIN}${example.path}`,
+        })),
+      },
+    },
+  },
+  {
+    path: '/resume-templates',
+    title: 'Resume Templates for Every Application | CareerSense',
+    description: 'Choose an editable ATS-friendly, one-page, modern, professional, or academic resume template and customize it in CareerSense.',
+    keywords: 'resume templates, ATS resume template, one page resume template, modern resume template, CareerSense',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Resume Templates for Every Application',
+      description: 'Choose an editable ATS-friendly, one-page, modern, professional, or academic resume template and customize it in CareerSense.',
+      url: `${siteUrl}/resume-templates`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: RESUME_TEMPLATE_EXAMPLES.map((example, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: `${example.role} Resume Template`,
+          url: `${RESUME_BUILDER_ORIGIN}${example.path}`,
+        })),
+      },
+    },
+  },
+  {
+    path: '/resume-guides',
+    title: 'Resume Writing Guides | CareerSense',
+    description: 'Practical resume writing guides for structure, ATS keywords, skills, projects, fresher objectives, job tailoring, resume length, and applications in India.',
+    keywords: 'resume writing guides, how to make a resume, ATS resume keywords, resume format India, CareerSense',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'Resume Writing Guides',
+      description: 'Practical resume writing guides for structure, ATS keywords, skills, projects, fresher objectives, job tailoring, resume length, and applications in India.',
+      url: `${siteUrl}/resume-guides`,
+      mainEntity: {
+        '@type': 'ItemList',
+        itemListElement: RESUME_GUIDES.map((guide, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: guide.title,
+          url: `${RESUME_BUILDER_ORIGIN}${guide.path}`,
+        })),
+      },
+    },
+  },
 ];
 
 // ============================================================
@@ -441,9 +537,10 @@ export const getProductionFooterHtml = () => `
           <h4 class="text-[13px] font-extrabold text-slate-900">Career Tools</h4>
           <ul class="mt-3 space-y-2.5">
             <li><a href="https://resume.careersenseai.com/" class="text-xs text-slate-600 hover:text-slate-950">AI Resume Builder</a></li>
-            <li><a href="https://resume.careersenseai.com/resume-examples" class="text-xs text-slate-600 hover:text-slate-950">Resume Examples</a></li>
-            <li><a href="https://resume.careersenseai.com/resume-guides" class="text-xs text-slate-600 hover:text-slate-950">Resume Guides</a></li>
-            <li><a href="https://resume.careersenseai.com/resume-templates" class="text-xs text-slate-600 hover:text-slate-950">Resume Templates</a></li>
+            <li><a href="/resume-examples" class="text-xs text-slate-600 hover:text-slate-950">Resume Examples</a></li>
+            <li><a href="/student-resume-examples" class="text-xs text-slate-600 hover:text-slate-950">Student Resume Examples</a></li>
+            <li><a href="/resume-guides" class="text-xs text-slate-600 hover:text-slate-950">Resume Guides</a></li>
+            <li><a href="/resume-templates" class="text-xs text-slate-600 hover:text-slate-950">Resume Templates</a></li>
             <li><a href="https://ats.careersenseai.com/" class="text-xs text-slate-600 hover:text-slate-950">ATS Score Checker</a></li>
             <li><a href="https://coverletter.careersenseai.com/" class="text-xs text-slate-600 hover:text-slate-950">Cover Letter Builder</a></li>
             <li><a href="https://certifi.careersenseai.com/" class="text-xs text-slate-600 hover:text-slate-950">Skill Certification</a></li>
@@ -632,6 +729,141 @@ export const renderPage = (baseHtml, page) => {
           </div>
         </div>
       </section>
+      ${getProductionFooterHtml()}
+    `;
+  } else if (page.path === '/resume-examples' || page.path === '/student-resume-examples' || page.path === '/resume-templates') {
+    const isStudent = page.path === '/student-resume-examples';
+    const isTemplates = page.path === '/resume-templates';
+    const examples = isStudent ? STUDENT_RESUME_EXAMPLES : isTemplates ? RESUME_TEMPLATE_EXAMPLES : RESUME_EXAMPLE_ROLES;
+    const eyebrow = isStudent ? 'Student resume library' : isTemplates ? 'Resume template library' : 'Resume library';
+    const itemLabel = isTemplates ? 'Resume template' : isStudent ? 'Student resume' : 'Resume example';
+    const h1Html = isStudent
+      ? 'Student and Fresher <span class="bg-gradient-to-r from-[#0EA8B9] via-[#06B6D4] to-[#2563EB] bg-clip-text text-transparent">Resume Examples</span>'
+      : isTemplates
+        ? 'Resume <span class="bg-gradient-to-r from-[#0EA8B9] via-[#06B6D4] to-[#2563EB] bg-clip-text text-transparent">Templates</span> for Every Application'
+        : 'Professional <span class="bg-gradient-to-r from-[#0EA8B9] via-[#06B6D4] to-[#2563EB] bg-clip-text text-transparent">Resume Examples</span> by Job';
+
+    const collections = [
+      { path: '/resume-examples', label: 'By profession', copy: 'Role-specific content and skills', count: '30 examples' },
+      { path: '/student-resume-examples', label: 'Students & freshers', copy: 'Campus, internship and placement formats', count: '15 examples' },
+      { path: '/resume-templates', label: 'By format', copy: 'ATS, one-page, modern and academic', count: '5 formats' },
+    ];
+
+    pageContent = `
+      ${getProductionNavbarHtml()}
+      <main>
+        <section class="relative isolate overflow-hidden border-b border-slate-200/80 bg-[linear-gradient(145deg,#eef6ff_0%,#e4f0ff_48%,#f5f9ff_100%)]">
+          <div class="relative mx-auto grid w-full max-w-[1440px] gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.06fr_0.94fr] lg:items-center lg:gap-16 lg:px-10 lg:py-24">
+            <div class="min-w-0">
+              <div class="inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/90 px-4 py-2 text-[10px] font-black uppercase tracking-[0.22em] text-blue-800 shadow-sm">
+                ${escapeHtml(eyebrow)}
+              </div>
+              <h1 class="mt-7 max-w-[780px] text-[2.25rem] sm:text-[3rem] lg:text-[3.45rem] font-extrabold leading-[1.04] tracking-[-0.045em] text-slate-950">
+                ${h1Html}
+              </h1>
+              <p class="mt-6 max-w-[640px] text-[15px] font-medium leading-[1.85] text-slate-600 sm:text-[17px]">
+                ${escapeHtml(page.description)}
+              </p>
+              <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a href="${RESUME_BUILDER_ORIGIN}/select" class="inline-flex min-h-[54px] items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-7 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(14,168,185,0.28)]">Build my resume &rarr;</a>
+                <a href="#browse-resumes" class="inline-flex min-h-[54px] items-center justify-center gap-3 rounded-2xl border border-slate-300 bg-white px-7 text-sm font-extrabold text-slate-900 shadow-sm">Browse examples</a>
+              </div>
+            </div>
+            <div class="relative mx-auto w-full max-w-[570px] overflow-hidden rounded-[1.7rem] border border-cyan-200/90 bg-white/95 shadow-[0_30px_70px_rgba(7,26,56,0.14)]">
+              <div class="border-b border-slate-200/80 bg-slate-50/70 px-6 py-5">
+                <div class="text-[10px] font-black uppercase tracking-[0.17em] text-[#0EA8B9]">CareerSense library</div>
+                <div class="mt-1 text-lg font-black text-slate-950">Choose your starting point</div>
+              </div>
+              <div class="space-y-3 p-6">
+                ${collections.map((c) => `
+                  <a href="${c.path}" class="flex min-h-[92px] items-center justify-between gap-4 rounded-2xl border ${page.path === c.path ? 'border-cyan-400 bg-cyan-50/70' : 'border-slate-200 bg-white'} p-4">
+                    <div>
+                      <div class="text-[15px] font-black text-slate-950">${escapeHtml(c.label)}</div>
+                      <p class="mt-1 text-xs text-slate-600">${escapeHtml(c.copy)}</p>
+                    </div>
+                    <span class="text-[10px] font-black uppercase tracking-[0.08em] text-cyan-700">${escapeHtml(c.count)}</span>
+                  </a>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="browse-resumes" class="border-b border-slate-200 bg-[linear-gradient(180deg,#f4f8ff_0%,#ffffff_64%)]">
+          <div class="mx-auto max-w-[1320px] px-5 py-14 sm:px-8 sm:py-20">
+            <div class="flex flex-col justify-between gap-5 border-b border-slate-200 pb-7 sm:flex-row sm:items-end">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-[0.23em] text-[#0EA8B9]">Explore the collection</div>
+                <h2 class="mt-3 text-[clamp(1.85rem,3vw,2.7rem)] font-black leading-tight tracking-[-0.045em] text-slate-950">Find your next <span class="bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] bg-clip-text text-transparent">resume starting point</span></h2>
+              </div>
+              <span class="inline-flex w-fit items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-black text-slate-800">${examples.length} options available</span>
+            </div>
+            <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              ${examples.map((example, index) => `
+                <a href="${RESUME_BUILDER_ORIGIN}${example.path}" class="flex min-h-[164px] flex-col justify-between rounded-[1.35rem] border border-slate-200 bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.045)]">
+                  <div class="flex items-start justify-between">
+                    <span class="text-[10px] font-black uppercase tracking-[0.16em] text-[#0EA8B9]">${escapeHtml(itemLabel)}</span>
+                    <span class="font-mono text-[11px] font-bold text-slate-400">${String(index + 1).padStart(2, '0')}</span>
+                  </div>
+                  <div class="mt-4">
+                    <h3 class="text-[18px] font-black leading-snug text-slate-950">${escapeHtml(example.role)}</h3>
+                    <p class="mt-2 text-xs text-slate-600">Skills, experience and template &rarr;</p>
+                  </div>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      </main>
+      ${getProductionFooterHtml()}
+    `;
+  } else if (page.path === '/resume-guides') {
+    pageContent = `
+      ${getProductionNavbarHtml()}
+      <main>
+        <section class="relative isolate overflow-hidden border-b border-slate-200/80 bg-[linear-gradient(145deg,#eef6ff_0%,#e4f0ff_48%,#f5f9ff_100%)]">
+          <div class="relative z-10 mx-auto grid max-w-[1370px] items-center gap-14 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
+            <div class="max-w-[700px]">
+              <div class="mb-7 inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white/90 px-4 py-2">
+                <span class="text-[10px] font-black uppercase tracking-[0.18em] text-blue-800">Resume knowledge centre</span>
+              </div>
+              <h1 class="max-w-[690px] text-[2.25rem] sm:text-[3rem] lg:text-[3.45rem] font-extrabold leading-[1.05] tracking-[-0.045em] text-slate-950">
+                Resume <span class="mt-1 block bg-gradient-to-r from-[#0EA8B9] via-[#06B6D4] to-[#2563EB] bg-clip-text text-transparent">writing guides</span>
+              </h1>
+              <p class="mt-6 max-w-[590px] text-[15px] font-medium leading-[1.85] text-slate-600 sm:text-[17px]">
+                ${escapeHtml(page.description)}
+              </p>
+              <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                <a href="#browse-guides" class="inline-flex min-h-[52px] items-center justify-center rounded-xl bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] px-6 py-3 text-sm font-extrabold text-white shadow-[0_12px_28px_rgba(14,168,185,0.28)]">Explore writing guides &rarr;</a>
+                <a href="${RESUME_BUILDER_ORIGIN}/select" class="inline-flex min-h-[52px] items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-extrabold text-slate-900 shadow-sm">Build my resume</a>
+              </div>
+            </div>
+            <div class="relative mx-auto w-full max-w-[545px] overflow-hidden rounded-[26px] border border-cyan-400/25 bg-[linear-gradient(148deg,#041024_0%,#082046_55%,#0a2e5c_100%)] p-7 text-white shadow-[0_30px_70px_rgba(2,11,31,0.3)]">
+              <div class="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-300">CareerSense advisory</div>
+              <h2 class="mt-3 text-[24px] font-black leading-tight">Your resume success playbook</h2>
+              <p class="mt-2 text-xs leading-6 text-slate-300">A practical path to a stronger resume: define the target, write with precision, and review for readiness.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="browse-guides" class="border-b border-slate-200 bg-[linear-gradient(180deg,#f4f8ff_0%,#ffffff_100%)]">
+          <div class="mx-auto max-w-[1290px] px-5 py-16 sm:px-8 lg:py-20">
+            <h2 class="text-[clamp(1.9rem,3.2vw,2.9rem)] font-black leading-tight tracking-[-0.04em] text-slate-950">Build each section <span class="bg-gradient-to-r from-[#0EA8B9] to-[#2563EB] bg-clip-text text-transparent">with confidence.</span></h2>
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              ${RESUME_GUIDES.map((guide, index) => `
+                <a href="${RESUME_BUILDER_ORIGIN}${guide.path}" class="flex min-h-[220px] flex-col justify-between rounded-[20px] border border-slate-200 bg-white p-6 shadow-[0_8px_24px_rgba(15,23,42,0.055)]">
+                  <div>
+                    <span class="text-[10px] font-black tracking-[0.14em] text-[#0EA8B9]">GUIDE ${String(index + 1).padStart(2, '0')}</span>
+                    <h3 class="mt-4 text-[18px] font-black leading-snug text-slate-950">${escapeHtml(guide.title)}</h3>
+                    <p class="mt-3 text-[13px] leading-[1.75] text-slate-600">${escapeHtml(guide.description)}</p>
+                  </div>
+                  <div class="mt-6 border-t border-slate-200 pt-4 text-xs font-black text-slate-900">Read the guide &rarr;</div>
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      </main>
       ${getProductionFooterHtml()}
     `;
   } else if (page.path === '/services') {
