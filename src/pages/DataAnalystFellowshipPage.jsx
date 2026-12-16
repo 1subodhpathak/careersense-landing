@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useUser } from "@clerk/clerk-react";
+import { useAuth, useUser } from "@clerk/clerk-react";
 import {
   ArrowRight, Award, BookOpen, Briefcase, Calendar, Check, CheckCircle2,
   Loader2, Mail, Rocket, ShieldCheck, Tag, Target, User, Users, X
@@ -697,31 +697,59 @@ export default function DataAnalystFellowshipPage() {
 
 function FellowshipLandingPage({ programId }) {
   const { user } = useUser();
+  const { getToken } = useAuth();
   const track = fellowshipTracksConfig[programId] || fellowshipTracksConfig["data-analyst"];
   const [heroTheme, setHeroTheme] = useState("light");
   const jobDescriptionDialogRef = useRef(null);
   const [userPlan, setUserPlan] = useState("free");
   const [purchasedFellowships, setPurchasedFellowships] = useState([]);
+  const [enrolledProgramId, setEnrolledProgramId] = useState(null);
 
   useEffect(() => {
-    if (!user?.id) return;
-    const fetchSubStatus = async () => {
+    if (!user?.id) {
+      setUserPlan("free");
+      setPurchasedFellowships([]);
+      setEnrolledProgramId(null);
+      return;
+    }
+
+    const fetchStatus = async () => {
       try {
-        const backendUrl = import.meta.env.VITE_BACKEND_URL || "http://localhost:4000";
-        const res = await fetch(`${backendUrl}/careersense/subscription/status?clerkId=${user.id}`);
-        const data = await res.json();
-        if (data.success) {
-          setUserPlan(data.plan);
-          setPurchasedFellowships(data.purchasedFellowships || []);
+        const backendUrl =
+          import.meta.env.VITE_API_URL ||
+          import.meta.env.VITE_BACKEND_URL ||
+          import.meta.env.VITE_API_BASE_URL ||
+          "https://server.datasenseai.com";
+        const [subRes, token] = await Promise.all([
+          fetch(`${backendUrl}/careersense/subscription/status?clerkId=${user.id}`),
+          getToken().catch(() => null),
+        ]);
+        const subData = await subRes.json();
+        if (subData.success) {
+          setUserPlan(subData.plan || "free");
+          setPurchasedFellowships(subData.purchasedFellowships || []);
+        }
+
+        if (token) {
+          const enrollRes = await fetch(
+            `${backendUrl}/api/careersense/fellowship/my-enrollment`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          if (enrollRes.ok) {
+            const enrollData = await enrollRes.json();
+            setEnrolledProgramId(enrollData?.enrollment?.programId || null);
+          }
         }
       } catch (err) {
-        console.error("Error fetching subscription status in Fellowship Page:", err);
+        console.error("Error fetching fellowship status in Fellowship Page:", err);
       }
     };
-    fetchSubStatus();
-  }, [user?.id]);
+    fetchStatus();
+  }, [user?.id, programId, getToken]);
 
-  const isPurchased = purchasedFellowships.includes(programId) || (userPlan === "intern");
+  const isPurchased =
+    userPlan === "intern" &&
+    (purchasedFellowships.includes(programId) || enrolledProgramId === programId);
   const isDataAnalystTrack = track === fellowshipTracksConfig["data-analyst"];
   const role = FELLOWSHIP_OFFER_TEMPLATES[programId] || FELLOWSHIP_OFFER_TEMPLATES["data-analyst"];
   const roleDetails = fellowshipRoleDetails[programId];
@@ -746,9 +774,9 @@ function FellowshipLandingPage({ programId }) {
     ? `/dashboard?tab=Fellowship%20Program&fellowship=${programId}`
     : `/fellowships/${programId}/apply`;
 
-  const heroCtaText = isPurchased ? "View Fellowship Workspace" : "Apply Now";
+  const heroCtaText = isPurchased ? "View Assignment" : "Apply Now";
   const bannerCtaText = isPurchased ? `Go to ${track.name} Workspace` : `Apply Now for ${track.name} Fellowship`;
-  const stickyCtaText = isPurchased ? "View Workspace" : "Apply now";
+  const stickyCtaText = isPurchased ? "View Assignment" : "Apply now";
 
   return (
     <main className="min-h-screen bg-[#f4f8ff] text-slate-900 font-sans">
