@@ -35,7 +35,7 @@ export default function PricingPage() {
 
   const [partnerBillingCycle, setPartnerBillingCycle] = useState("monthly");
 
-  const [currency, setCurrency] = useState("INR"); // "INR" | "USD"
+  const currency = "USD";
 
   const [selectedPlan, setSelectedPlan] = useState("free");
 
@@ -418,11 +418,7 @@ export default function PricingPage() {
 
       title: "FREE",
 
-      priceDisplayInr: "₹0",
-
       priceDisplayUsd: "$0",
-
-      periodInr: "Forever Free",
 
       periodUsd: "Forever Free",
 
@@ -438,7 +434,7 @@ export default function PricingPage() {
 
         { text: "30,000 AI Tokens (One-Time)", included: true },
 
-        { text: "Report / PDF Downloads", included: true, note: "₹1 per download pass" },
+        { text: "Report / PDF Downloads", included: true, note: "$1 per download pass" },
 
         { text: "Public Career Profile", included: true },
 
@@ -460,11 +456,7 @@ export default function PricingPage() {
 
       title: "STUDENT",
 
-      priceDisplayInr: "₹250",
-
       priceDisplayUsd: "$2.49",
-
-      periodInr: "/ month (~₹8/day)",
 
       periodUsd: "/ month (~$0.08/day)",
 
@@ -506,11 +498,7 @@ export default function PricingPage() {
 
       title: "INTERN",
 
-      priceDisplayInr: "₹2,000",
-
       priceDisplayUsd: "$19.99",
-
-      periodInr: "/ 3-month internship",
 
       periodUsd: "/ 3-month internship",
 
@@ -548,17 +536,13 @@ export default function PricingPage() {
 
       title: "PARTNER",
 
-      priceDisplayInr: partnerBillingCycle === "monthly" ? "₹2,499" : "₹10,000",
-
       priceDisplayUsd: partnerBillingCycle === "monthly" ? "$24.99" : "$99.99",
-
-      periodInr: partnerBillingCycle === "monthly" ? "/ month" : "/ 6-month plan",
 
       periodUsd: partnerBillingCycle === "monthly" ? "/ month" : "/ 6-month plan",
 
       tokens: "1,000,000 Tokens / Month",
 
-      tokenDetail: partnerBillingCycle === "monthly" ? "Refills monthly (₹2,499/mo)" : "Refills monthly for 6 months",
+      tokenDetail: partnerBillingCycle === "monthly" ? "Refills monthly ($24.99/mo)" : "Refills monthly for 6 months",
 
       badge: "Founder Level",
 
@@ -658,7 +642,7 @@ export default function PricingPage() {
 
     { label: "Career Resources", values: [true, true, true, true] },
 
-    { label: "Report / PDF downloads", values: ["₹1 per pass", "Unlimited", "Unlimited", "Unlimited"] },
+    { label: "Report / PDF downloads", values: ["$1 per pass", "Unlimited", "Unlimited", "Unlimited"] },
 
     { label: "Priority AI execution", values: [false, true, true, true] },
 
@@ -1343,14 +1327,6 @@ export default function PricingPage() {
 
             <div className="cs-plan-controls">
 
-              <div className="cs-switch" aria-label="Display prices in currency">
-
-                <button type="button" className={currency === "INR" ? "active" : ""} aria-pressed={currency === "INR"} onClick={() => setCurrency("INR")}>🇮🇳   INR (₹)</button>
-
-                <button type="button" className={currency === "USD" ? "active" : ""} aria-pressed={currency === "USD"} onClick={() => setCurrency("USD")}>🇺🇸   USD ($)</button>
-
-              </div>
-
               <button type="button" className="cs-topup-link" onClick={() => jumpTo("topup")}><Zap size={16}/> Instant Token Top-Up</button>
 
               {user && (
@@ -1383,15 +1359,15 @@ export default function PricingPage() {
 
               const isSelected = selectedPlan === plan.id;
 
-              const price = currency === "INR" ? plan.priceDisplayInr : plan.priceDisplayUsd;
+              const price = plan.priceDisplayUsd;
 
-              const period = currency === "INR" ? plan.periodInr : plan.periodUsd;
+              const period = plan.periodUsd;
 
               const shortBadge = isCurrent ? "Current plan" : (plan.id === "free" ? "Get started" : plan.popular ? "Most popular" : plan.badge);
 
               const detail = plan.id === "partner" && partnerBillingCycle === "monthly"
 
-                ? currency === "USD" ? "Refills monthly ($24.99/mo)" : "Refills monthly (₹2,499/mo)"
+                ? "Refills monthly ($24.99/mo)"
 
                 : plan.tokenDetail;
 
@@ -1427,8 +1403,8 @@ export default function PricingPage() {
                     <div className="cs-plan-selector billing">
                       <label>PARTNER BILLING FREQUENCY</label>
                       <div className="cs-billing-control">
-                        <button type="button" className={partnerBillingCycle === "monthly" ? "active" : ""} onClick={() => setPartnerBillingCycle("monthly")}>Monthly <span>({currency === "USD" ? "$24.99" : "₹2,499"})</span></button>
-                        <button type="button" className={partnerBillingCycle === "half_yearly" ? "active" : ""} onClick={() => setPartnerBillingCycle("half_yearly")}>6-Month <span>({currency === "USD" ? "$99.99" : "₹10,000"})</span></button>
+                        <button type="button" className={partnerBillingCycle === "monthly" ? "active" : ""} onClick={() => setPartnerBillingCycle("monthly")}>Monthly <span>($24.99)</span></button>
+                        <button type="button" className={partnerBillingCycle === "half_yearly" ? "active" : ""} onClick={() => setPartnerBillingCycle("half_yearly")}>6-Month <span>($99.99)</span></button>
                       </div>
                     </div>
                   )}
@@ -1486,13 +1462,13 @@ export default function PricingPage() {
 
             <div className="cs-topup-pack"><Layers size={40}/><span><b>50,000 AI Tokens</b><small>One-Time Top-Up Add-on</small></span></div>
 
-            <div className="cs-topup-price" aria-label={`Top-up price ${currency === "INR" ? "₹99" : "$1"}`}><span className={currency === "INR" ? "selected" : ""}>₹99</span><span className={currency === "USD" ? "selected" : ""}>$1</span></div>
+            <div className="cs-topup-price" aria-label="Top-up price $1"><span className="selected" style={{ gridColumn: "1 / -1" }}>$1</span></div>
 
             <button 
               type="button" 
               className="cs-buybutton" 
               disabled={loadingPlan} 
-              onClick={() => navigate('/cart?plan=token_addon')}
+              onClick={() => navigate("/cart?plan=token_addon")}
             >
               <ShoppingCart size={17}/>{loadingPlan ? "Opening checkout…" : "Add 50,000 Tokens"}
             </button>

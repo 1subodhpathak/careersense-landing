@@ -18,8 +18,6 @@ import {
 } from "lucide-react";
 import AdminSidebar from "../components/admin/AdminSidebar";
 import UserDirectoryCrm from "../components/admin/UserDirectoryCrm";
-import FellowshipSubmissionsHub from "../components/admin/FellowshipSubmissionsHub";
-import PartnerSubmissionsHub from "../components/admin/PartnerSubmissionsHub";
 import FinancialLedgerMonetization from "../components/admin/FinancialLedgerMonetization";
 import PlatformAnalyticsHub from "../components/admin/PlatformAnalyticsHub";
 import EmailMarketingHub from "../components/admin/EmailMarketingHub";
@@ -30,11 +28,7 @@ import ResumeExtractionHub from "../components/admin/ResumeExtractionHub";
 import VisitorLogsHub from "../components/admin/VisitorLogsHub";
 import CandidateDossierDrawer from "../components/admin/CandidateDossierDrawer";
 import TokenGrantModal from "../components/admin/TokenGrantModal";
-
-const ADMIN_EMAILS = [
-  "pathaksubodh945@gmail.com",
-  "support.careersense@gmail.com"
-];
+import { ADMIN_EMAILS } from "../config/adminAccess";
 
 export default function AdminDashboardPage() {
   const { user, isLoaded } = useUser();
@@ -193,7 +187,7 @@ export default function AdminDashboardPage() {
                 {activeTab === "users-crm" && "Central management node for candidate profiles, live token countdown balances, and administrative controls."}
                 {activeTab === "submissions" && "Evaluation queue for reviewing milestone capstones, assessing GitHub repos, and publishing verifiable certificate credentials."}
                 {activeTab === "partner-submissions" && "Executive grading and mentor review node for all 20 Partner Program startup milestones and attached evidence."}
-                {activeTab === "monetization" && "Executive financial audit node for tracking MRR, ₹1 instant download passes, fellowship tuition fees, and sales ledger."}
+                {activeTab === "monetization" && "Executive financial audit node for tracking MRR, instant download passes, fellowship tuition fees, and sales ledger."}
                 {activeTab === "analytics" && "Cross-platform intelligence node for ATS scan volume, AI token burn rates, top consumers, and tool metrics."}
                 {activeTab === "email-marketing" && "Broadcast branded email campaigns to platform candidates, imported CSVs, or custom email lists via Resend."}
                 {activeTab === "resume-extraction" && "Upload external resumes to a dedicated S3 vault and extract Name, Email & CRM-formatted Phone Numbers for CSV export."}
@@ -236,16 +230,6 @@ export default function AdminDashboardPage() {
               onOpenTokenModal={(candidate) => setTokenModalCandidate(candidate)}
               adminEmail={userEmail}
             />
-          )}
-
-          {/* Module 2: Fellowship Submissions Review Hub */}
-          {activeTab === "submissions" && (
-            <FellowshipSubmissionsHub adminEmail={userEmail} />
-          )}
-
-          {/* Module 3: Partner Program Submissions Hub */}
-          {activeTab === "partner-submissions" && (
-            <PartnerSubmissionsHub adminEmail={userEmail} />
           )}
 
           {/* Module 4: Financial Ledger & Monetization */}

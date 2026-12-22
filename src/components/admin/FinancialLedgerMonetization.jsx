@@ -190,11 +190,11 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
           </div>
         </div>
 
-        {/* ₹1 Resume Passes */}
+        {/* Instant Download Passes */}
         <div className="rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-500/10 via-teal-50/40 to-white p-5 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-teal-900 uppercase tracking-wider">
-              ₹1 Instant Download Passes
+              Instant Download Passes
             </span>
             <div className="rounded-xl bg-teal-600 text-white p-2 shadow-xs">
               <Download size={18} />
@@ -373,7 +373,7 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
             >
               <option value="all">All Products / Transactions</option>
               <option value="subscription">Subscriptions</option>
-              <option value="download_pass">₹1 Instant PDF Passes</option>
+              <option value="download_pass">Instant PDF Passes</option>
               <option value="fellowship_fee">Fellowship Tuition Fees</option>
               <option value="token_addon">AI Token Top-ups</option>
             </select>
@@ -495,7 +495,7 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                           )}
                           {tx.type === "download_pass" && (
                             <span className="rounded-md bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 text-[10px] font-bold">
-                              ₹1 Pass
+                              Download Pass
                             </span>
                           )}
                           {tx.type === "fellowship_fee" && (

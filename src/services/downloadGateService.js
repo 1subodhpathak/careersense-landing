@@ -41,12 +41,12 @@ export const checkDownloadPass = async (clerkId, resourceType = "document_pdf", 
   }
 };
 
-export const createPassOrder = async (clerkId, resourceType = "document_pdf", resourceId = "default") => {
+export const createPassOrder = async (clerkId, resourceType = "document_pdf", resourceId = "default", currency = "INR") => {
   try {
     const res = await fetch(`${API_BASE}/careersense/download/create-pass-order`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ clerkId, resourceType, resourceId }),
+      body: JSON.stringify({ clerkId, resourceType, resourceId, currency }),
     });
     return await res.json();
   } catch (err) {

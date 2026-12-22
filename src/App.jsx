@@ -28,6 +28,7 @@ const FellowshipApplicationPage = lazy(() => import("./pages/FellowshipApplicati
 const PartnerApplicationPage = lazy(() => import("./pages/PartnerApplicationPage"));
 const CartPage = lazy(() => import("./pages/CartPage"));
 const AdminDashboardPage = lazy(() => import("./pages/AdminDashboardPage"));
+const AdminSubmissionsPage = lazy(() => import("./pages/AdminSubmissionsPage"));
 const UnsubscribePage = lazy(() => import("./pages/UnsubscribePage"));
 
 function PageLoader() {
@@ -151,6 +152,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin-submissions"
+          element={
+            <ProtectedRoute>
+              <AdminSubmissionsPage />
             </ProtectedRoute>
           }
         />
