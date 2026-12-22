@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from "@clerk/clerk-react";
 import CSLogo from "../../Assets/CSlogo.png";
 import { careerSenseClerkAppearance } from "../../config/clerkAppearance";
+import { ADMIN_EMAILS, SUBMISSIONS_ADMIN_EMAILS } from "../../config/adminAccess";
 
 const routeItems = [
   { href: "/#career-tools", label: "Career Tools", tools: true },
@@ -436,7 +437,9 @@ export default function Navbar({ heroTheme = "dark", onToggleHeroTheme }) {
     ""
   ).toLowerCase().trim();
 
-  const isAdmin = ["pathaksubodh945@gmail.com", "support.careersense@gmail.com"].includes(userEmail);
+  const isAdmin = ADMIN_EMAILS.includes(userEmail);
+  const isSubmissionsAdmin = SUBMISSIONS_ADMIN_EMAILS.includes(userEmail);
+  const hasAnyAdminRole = isAdmin || isSubmissionsAdmin;
 
   // Close admin dropdown on click outside
   useEffect(() => {
@@ -617,7 +620,7 @@ export default function Navbar({ heroTheme = "dark", onToggleHeroTheme }) {
 
             <SignedIn>
               <div className="flex items-center gap-2 xl:gap-3">
-                {isAdmin ? (
+                {hasAnyAdminRole ? (
                   <div className="relative hidden xl:inline-block" ref={adminDropdownRef}>
                     <button
                       type="button"
@@ -648,24 +651,45 @@ export default function Navbar({ heroTheme = "dark", onToggleHeroTheme }) {
                             <div className={`text-[10px] ${isLightTheme ? "text-slate-500" : "text-slate-400"}`}>Career tools & tracks</div>
                           </div>
                         </Link>
-                        <Link
-                          to="/admin"
-                          onClick={() => setAdminDropdownOpen(false)}
-                          className={`flex items-center gap-3 rounded-xl p-2.5 transition border-t mt-1 ${
-                            isLightTheme ? "border-slate-100 hover:bg-amber-50/80 text-slate-900" : "border-white/5 hover:bg-amber-500/10 text-white"
-                          }`}
-                        >
-                          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-bold shadow-sm">
-                            <ShieldCheck className="h-4 w-4" />
-                          </div>
-                          <div>
-                            <div className="text-xs font-black text-amber-500 flex items-center gap-1.5">
-                              Admin Workspace
-                              <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-400">Pro</span>
+                        {isAdmin && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setAdminDropdownOpen(false)}
+                            className={`flex items-center gap-3 rounded-xl p-2.5 transition border-t mt-1 ${
+                              isLightTheme ? "border-slate-100 hover:bg-amber-50/80 text-slate-900" : "border-white/5 hover:bg-amber-500/10 text-white"
+                            }`}
+                          >
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 font-bold shadow-sm">
+                              <ShieldCheck className="h-4 w-4" />
                             </div>
-                            <div className={`text-[10px] ${isLightTheme ? "text-slate-500" : "text-slate-400"}`}>Directory, Tokens & CRM</div>
-                          </div>
-                        </Link>
+                            <div>
+                              <div className="text-xs font-black text-amber-500 flex items-center gap-1.5">
+                                Admin Workspace
+                                <span className="rounded-full bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-400">Pro</span>
+                              </div>
+                              <div className={`text-[10px] ${isLightTheme ? "text-slate-500" : "text-slate-400"}`}>Directory, Tokens & CRM</div>
+                            </div>
+                          </Link>
+                        )}
+                        {isSubmissionsAdmin && (
+                          <Link
+                            to="/admin-submissions"
+                            onClick={() => setAdminDropdownOpen(false)}
+                            className={`flex items-center gap-3 rounded-xl p-2.5 transition border-t mt-1 ${
+                              isLightTheme ? "border-slate-100 hover:bg-teal-50/80 text-slate-900" : "border-white/5 hover:bg-teal-500/10 text-white"
+                            }`}
+                          >
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-teal-400 to-emerald-600 text-slate-950 font-bold shadow-sm">
+                              <FileCheck2 className="h-4 w-4" />
+                            </div>
+                            <div>
+                              <div className="text-xs font-black text-teal-500 flex items-center gap-1.5">
+                                Admin Submissions
+                              </div>
+                              <div className={`text-[10px] ${isLightTheme ? "text-slate-500" : "text-slate-400"}`}>Fellowship & Partner reviews</div>
+                            </div>
+                          </Link>
+                        )}
                       </div>
                     )}
                   </div>
@@ -794,6 +818,16 @@ export default function Navbar({ heroTheme = "dark", onToggleHeroTheme }) {
                       >
                         <ShieldCheck className="h-4 w-4" />
                         Admin Workspace
+                      </Link>
+                    )}
+                    {isSubmissionsAdmin && (
+                      <Link
+                        to="/admin-submissions"
+                        onClick={() => setOpen(false)}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-500 via-emerald-500 to-teal-600 px-4 py-3 text-center text-sm font-bold text-slate-950 shadow-md hover:brightness-105"
+                      >
+                        <FileCheck2 className="h-4 w-4" />
+                        Admin Submissions
                       </Link>
                     )}
                     <div className="mt-2 flex items-center justify-center gap-2 py-2 border-t border-dashed border-slate-700/20">

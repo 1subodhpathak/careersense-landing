@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useUser, useClerk } from "@clerk/clerk-react";
 import {
@@ -34,7 +34,7 @@ export const FELLOWSHIP_TRACKS = [
 ];
 
 export default function CartPage() {
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, isLoaded } = useUser();
   const { openSignIn } = useClerk();
@@ -51,10 +51,22 @@ export default function CartPage() {
   const initialBilling = searchParams.get("cycle") || searchParams.get("billing") || "monthly";
   const initialCoupon = (searchParams.get("coupon") || "").trim().toUpperCase();
 
+  const getTimezoneCurrencyFallback = () => {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      return tz === "Asia/Kolkata" || tz === "Asia/Calcutta" ? "INR" : "USD";
+    } catch {
+      return "INR";
+    }
+  };
+
   // State
   const [activePlan, setActivePlan] = useState(initialPlan);
   const [selectedTrack, setSelectedTrack] = useState(initialTrack);
   const [billingCycle, setBillingCycle] = useState(initialBilling);
+  const hasManualCurrencyRef = useRef(false);
+  const [currency, setCurrency] = useState(getTimezoneCurrencyFallback);
+  const [detectingCurrency, setDetectingCurrency] = useState(true);
 
   // Coupon state
   const [couponInput, setCouponInput] = useState(initialCoupon);
@@ -109,7 +121,7 @@ export default function CartPage() {
 
   // Validate coupon function
   const validateCouponCode = useCallback(
-    async (codeToValidate, plan, cycle) => {
+    async (codeToValidate, plan, cycle, curr = currency) => {
       if (!codeToValidate || !codeToValidate.trim()) return;
 
       setValidatingCoupon(true);
@@ -123,6 +135,7 @@ export default function CartPage() {
             couponCode: codeToValidate.trim().toUpperCase(),
             planKey: plan,
             billingCycle: cycle,
+            currency: curr,
             clerkId: user?.id || undefined,
           }),
         });
@@ -142,23 +155,76 @@ export default function CartPage() {
         setValidatingCoupon(false);
       }
     },
-    [backendUrl, user]
+    [backendUrl, user, currency]
   );
 
-  // Auto-validate initial coupon from URL on mount
+  // Auto-detect physical country on mount: India -> INR, anywhere else -> USD
   useEffect(() => {
-    if (initialCoupon) {
-      validateCouponCode(initialCoupon, activePlan, billingCycle);
-    }
-  }, [initialCoupon, activePlan, billingCycle, validateCouponCode]);
+    let isCancelled = false;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4500);
 
-  // Revalidate or clear coupon when plan or billing cycle changes
+    const fetchCountry = async (url, pick) => {
+      const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const code = String(pick(data) || "").trim().toUpperCase();
+      if (!/^[A-Z]{2}$/.test(code)) throw new Error("Invalid country code");
+      return code;
+    };
+
+    const detectCountryCurrency = async () => {
+      let countryCode = "";
+      try {
+        countryCode = await Promise.any([
+          fetchCountry("https://ipwho.is/", (d) => d?.country_code),
+          fetchCountry("https://get.geojs.io/v1/ip/country.json", (d) => d?.country),
+          fetchCountry("https://api.country.is/", (d) => d?.country),
+        ]);
+      } catch {
+        // Keep timezone fallback if all geo lookups fail
+      }
+
+      if (!isCancelled && countryCode && !hasManualCurrencyRef.current) {
+        const detected = countryCode === "IN" ? "INR" : "USD";
+        setCurrency((prev) => (prev === detected ? prev : detected));
+      }
+      if (!isCancelled) {
+        setDetectingCurrency(false);
+      }
+    };
+
+    detectCountryCurrency();
+    return () => {
+      isCancelled = true;
+      clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
+
+  // Keep URL query param `currency` in sync once detected or manually changed
+  useEffect(() => {
+    if (detectingCurrency) return;
+    if (searchParams.get("currency") === currency) return;
+    const next = new URLSearchParams(searchParams);
+    next.set("currency", currency);
+    setSearchParams(next, { replace: true });
+  }, [detectingCurrency, currency, searchParams, setSearchParams]);
+
+  // Auto-validate initial coupon from URL on mount (wait for country currency detection)
+  useEffect(() => {
+    if (initialCoupon && !detectingCurrency) {
+      validateCouponCode(initialCoupon, activePlan, billingCycle, currency);
+    }
+  }, [initialCoupon, activePlan, billingCycle, currency, detectingCurrency, validateCouponCode]);
+
+  // Revalidate or clear coupon when plan, billing cycle, or currency changes
   const handlePlanChange = (newPlan) => {
     setActivePlan(newPlan);
     setPaymentError("");
     if (appliedCoupon) {
       // Re-validate against new plan
-      validateCouponCode(appliedCoupon.coupon.code, newPlan, billingCycle);
+      validateCouponCode(appliedCoupon.coupon.code, newPlan, billingCycle, currency);
     }
   };
 
@@ -166,7 +232,17 @@ export default function CartPage() {
     setBillingCycle(newBilling);
     setPaymentError("");
     if (appliedCoupon) {
-      validateCouponCode(appliedCoupon.coupon.code, activePlan, newBilling);
+      validateCouponCode(appliedCoupon.coupon.code, activePlan, newBilling, currency);
+    }
+  };
+
+  const handleCurrencyChange = (newCurrency) => {
+    hasManualCurrencyRef.current = true;
+    setDetectingCurrency(false);
+    setCurrency(newCurrency);
+    setPaymentError("");
+    if (appliedCoupon) {
+      validateCouponCode(appliedCoupon.coupon.code, activePlan, billingCycle, newCurrency);
     }
   };
 
@@ -176,7 +252,7 @@ export default function CartPage() {
       setCouponError("Please enter a coupon code.");
       return;
     }
-    validateCouponCode(couponInput, activePlan, billingCycle);
+    validateCouponCode(couponInput, activePlan, billingCycle, currency);
   };
 
   const handleRemoveCoupon = () => {
@@ -185,13 +261,33 @@ export default function CartPage() {
     setCouponError("");
   };
 
-  // Base price computations in INR
+  const isUSD = currency === "USD";
+  const currencySymbol = isUSD ? "$" : "₹";
+  const formatPrice = (val) => {
+    const num = Number(val) || 0;
+    return isUSD ? `$${num.toFixed(2).replace(/\.00$/, "")}` : `₹${num.toLocaleString("en-IN")}`;
+  };
+
+  // Render a blurred inline placeholder ONLY where money values appear while detecting country
+  const renderPrice = (value, className = "") =>
+    detectingCurrency ? (
+      <span
+        aria-label="Loading price"
+        className={`inline-block rounded-md bg-slate-200/90 text-transparent blur-[4px] select-none animate-pulse align-middle ${className}`}
+      >
+        •••
+      </span>
+    ) : (
+      value
+    );
+
+  // Base price computations (INR for India/UPI, USD for International/Card)
   const getPlanPricing = () => {
     if (activePlan === "student") {
       return {
         name: "Student Plan",
-        duration: "Monthly subscription (renews at ₹250/mo)",
-        baseAmountINR: 250,
+        duration: isUSD ? "Monthly subscription (renews at $2.49/mo)" : "Monthly subscription (renews at ₹250/mo)",
+        baseAmountINR: isUSD ? 2.49 : 250,
         periodText: "/ month",
         accent: "#0ea59e",
       };
@@ -201,7 +297,7 @@ export default function CartPage() {
       return {
         name: trackObj.name,
         duration: "Full 3-month verified internship track",
-        baseAmountINR: 2000,
+        baseAmountINR: isUSD ? 19.99 : 2000,
         periodText: "/ 3 months",
         accent: "#0a9d89",
       };
@@ -211,7 +307,7 @@ export default function CartPage() {
       return {
         name: "Partner Program",
         duration: isSixMonth ? "6-month partner package (Save 33%)" : "Monthly partner package",
-        baseAmountINR: isSixMonth ? 10000 : 2499,
+        baseAmountINR: isUSD ? (isSixMonth ? 99.99 : 24.99) : (isSixMonth ? 10000 : 2499),
         periodText: isSixMonth ? "for 6 months" : "/ month",
         accent: "#c08b32",
       };
@@ -220,7 +316,7 @@ export default function CartPage() {
       return {
         name: "50,000 AI Token Add-on",
         duration: "Instant token balance credit · Never expires",
-        baseAmountINR: 99,
+        baseAmountINR: isUSD ? 1 : 99,
         periodText: "one-time",
         accent: "#b87616",
       };
@@ -236,8 +332,12 @@ export default function CartPage() {
 
   const pricing = getPlanPricing();
   const hasDiscount = Boolean(appliedCoupon && appliedCoupon.valid);
-  const payableAmountINR = hasDiscount ? appliedCoupon.finalAmountINR : pricing.baseAmountINR;
-  const discountAmountINR = hasDiscount ? appliedCoupon.discountINR : 0;
+  const payableAmountINR = hasDiscount
+    ? (appliedCoupon.finalAmount ?? appliedCoupon.finalAmountINR)
+    : pricing.baseAmountINR;
+  const discountAmountINR = hasDiscount
+    ? (appliedCoupon.discountAmount ?? appliedCoupon.discountINR)
+    : 0;
 
   // Razorpay payment SDK loader
   const loadRazorpayScript = () => {
@@ -292,6 +392,7 @@ export default function CartPage() {
           planKey: activePlan,
           billingCycle: activePlan === "partner" ? billingCycle : undefined,
           fellowshipId: activePlan === "intern" ? selectedTrack : undefined,
+          currency,
           couponCode: targetCouponCode,
         }),
       });
@@ -464,10 +565,10 @@ export default function CartPage() {
               {/* Plan Switcher Pills */}
               <div className="bg-white p-2 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap gap-1.5">
                 {[
-                  { id: "student", label: "Student Plan", price: "₹250/mo", icon: GraduationCap },
-                  { id: "intern", label: "Intern Fellowship", price: "₹2,000", icon: BriefcaseBusiness },
-                  { id: "partner", label: "Partner Program", price: "₹2,499+", icon: Users },
-                  { id: "token_addon", label: "50k Token Add-on", price: "₹99", icon: Zap },
+                  { id: "student", label: "Student Plan", price: isUSD ? "$2.49/mo" : "₹250/mo", icon: GraduationCap },
+                  { id: "intern", label: "Intern Fellowship", price: isUSD ? "$19.99" : "₹2,000", icon: BriefcaseBusiness },
+                  { id: "partner", label: "Partner Program", price: isUSD ? "$24.99+" : "₹2,499+", icon: Users },
+                  { id: "token_addon", label: "50k Token Add-on", price: isUSD ? "$1" : "₹99", icon: Zap },
                 ].map((p) => {
                   const Icon = p.icon;
                   const isSelected = activePlan === p.id;
@@ -489,7 +590,14 @@ export default function CartPage() {
                         </span>
                       ) : (
                         <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded ${isSelected ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
-                          {p.price}
+                          {detectingCurrency ? (
+                            <span
+                              aria-hidden="true"
+                              className={`inline-block w-10 h-3 rounded bg-current/30 blur-[3px] animate-pulse align-middle`}
+                            />
+                          ) : (
+                            p.price
+                          )}
                         </span>
                       )}
                     </button>
@@ -532,7 +640,7 @@ export default function CartPage() {
 
                   <div className="text-right">
                     <div className="text-2xl sm:text-3xl font-black text-slate-900 leading-none">
-                      ₹{pricing.baseAmountINR}
+                      {renderPrice(formatPrice(pricing.baseAmountINR), "min-w-[4.5rem] h-8")}
                     </div>
                     <div className="text-[11px] text-slate-400 font-semibold mt-1">
                       {pricing.periodText}
@@ -710,7 +818,9 @@ export default function CartPage() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-xs">Monthly Partner Package</span>
-                            <span className="text-xs font-black text-amber-800">₹2,499 / mo</span>
+                            <span className="text-xs font-black text-amber-800">
+                              {renderPrice(isUSD ? "$24.99 / mo" : "₹2,499 / mo", "min-w-[4.25rem] h-4")}
+                            </span>
                           </div>
                           <div className="text-[11px] text-slate-500 mt-1">Flexible month-to-month participation</div>
                         </button>
@@ -728,9 +838,13 @@ export default function CartPage() {
                           </span>
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-xs">6 Months Partner Package</span>
-                            <span className="text-xs font-black text-amber-800">₹10,000 Total</span>
+                            <span className="text-xs font-black text-amber-800">
+                              {renderPrice(isUSD ? "$99.99 Total" : "₹10,000 Total", "min-w-[4.75rem] h-4")}
+                            </span>
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-1">₹1,667 / month equivalent</div>
+                          <div className="text-[11px] text-slate-500 mt-1">
+                            {renderPrice(isUSD ? "$16.67 / month equivalent" : "₹1,667 / month equivalent", "min-w-[6.5rem] h-3.5")}
+                          </div>
                         </button>
                       </div>
                     </div>
@@ -848,14 +962,77 @@ export default function CartPage() {
                   <span className="text-[11px] font-bold text-slate-400">1 Item</span>
                 </div>
 
+                {/* Payment Currency Toggle (India INR vs International USD) */}
+                <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+                  <button
+                    type="button"
+                    onClick={() => handleCurrencyChange("INR")}
+                    className={`flex items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-bold transition cursor-pointer ${
+                      !detectingCurrency && currency === "INR"
+                        ? "bg-white text-slate-900 shadow-2xs"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 16"
+                      className="h-3.5 w-5 shrink-0 rounded-[2px] border border-slate-200/80"
+                      aria-hidden="true"
+                    >
+                      <rect width="24" height="5.33" y="0" fill="#FF9933" />
+                      <rect width="24" height="5.34" y="5.33" fill="#FFFFFF" />
+                      <rect width="24" height="5.33" y="10.67" fill="#138808" />
+                      <circle cx="12" cy="8" r="1.8" fill="none" stroke="#000080" strokeWidth="0.7" />
+                    </svg>
+                    <span>INR</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleCurrencyChange("USD")}
+                    className={`flex items-center justify-center gap-2 rounded-lg py-1.5 text-xs font-bold transition cursor-pointer ${
+                      !detectingCurrency && currency === "USD"
+                        ? "bg-white text-slate-900 shadow-2xs"
+                        : "text-slate-500 hover:text-slate-800"
+                    }`}
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 24 16"
+                      className="h-3.5 w-5 shrink-0 rounded-[2px] border border-slate-200/80"
+                      aria-hidden="true"
+                    >
+                      <rect width="24" height="16" fill="#FFFFFF" />
+                      <rect width="24" height="1.23" y="0" fill="#B22234" />
+                      <rect width="24" height="1.23" y="2.46" fill="#B22234" />
+                      <rect width="24" height="1.23" y="4.92" fill="#B22234" />
+                      <rect width="24" height="1.23" y="7.38" fill="#B22234" />
+                      <rect width="24" height="1.23" y="9.84" fill="#B22234" />
+                      <rect width="24" height="1.23" y="12.30" fill="#B22234" />
+                      <rect width="24" height="1.24" y="14.76" fill="#B22234" />
+                      <rect width="10.5" height="8.6" x="0" y="0" fill="#3C3B6E" />
+                      <circle cx="2.5" cy="2.2" r="0.6" fill="#FFFFFF" />
+                      <circle cx="5.2" cy="2.2" r="0.6" fill="#FFFFFF" />
+                      <circle cx="7.9" cy="2.2" r="0.6" fill="#FFFFFF" />
+                      <circle cx="3.8" cy="4.3" r="0.6" fill="#FFFFFF" />
+                      <circle cx="6.6" cy="4.3" r="0.6" fill="#FFFFFF" />
+                      <circle cx="2.5" cy="6.4" r="0.6" fill="#FFFFFF" />
+                      <circle cx="5.2" cy="6.4" r="0.6" fill="#FFFFFF" />
+                      <circle cx="7.9" cy="6.4" r="0.6" fill="#FFFFFF" />
+                    </svg>
+                    <span>USD</span>
+                  </button>
+                </div>
+
                 {/* Selected Item Summary */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
                   <div className="flex items-center justify-between text-xs font-black text-slate-900">
                     <span className="truncate pr-2">{pricing.name}</span>
-                    <span>₹{pricing.baseAmountINR}</span>
+                    <span>{renderPrice(formatPrice(pricing.baseAmountINR), "min-w-[3.25rem] h-4")}</span>
                   </div>
                   <div className="text-[11px] text-slate-500 font-medium">
-                    {pricing.duration}
+                    {activePlan === "student" && detectingCurrency
+                      ? renderPrice(pricing.duration, "min-w-[9rem] h-3.5")
+                      : pricing.duration}
                   </div>
                 </div>
 
@@ -919,7 +1096,7 @@ export default function CartPage() {
                       </div>
                       <div className="flex items-center justify-between text-[11px] text-emerald-800 font-bold">
                         <span>Coupon Savings:</span>
-                        <span>-₹{appliedCoupon.discountINR}</span>
+                        <span>{renderPrice(`-${formatPrice(discountAmountINR)}`, "min-w-[3rem] h-3.5")}</span>
                       </div>
                     </div>
                   )}
@@ -929,7 +1106,9 @@ export default function CartPage() {
                 <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
                   <div className="flex items-center justify-between text-slate-600">
                     <span>Package Price</span>
-                    <span className="font-semibold text-slate-900">₹{pricing.baseAmountINR}</span>
+                    <span className="font-semibold text-slate-900">
+                      {renderPrice(formatPrice(pricing.baseAmountINR), "min-w-[3.25rem] h-4")}
+                    </span>
                   </div>
 
                   {hasDiscount && (
@@ -938,7 +1117,7 @@ export default function CartPage() {
                         <Tag size={12} />
                         <span>Coupon Discount ({appliedCoupon.coupon.code})</span>
                       </span>
-                      <span>-₹{discountAmountINR}</span>
+                      <span>{renderPrice(`-${formatPrice(discountAmountINR)}`, "min-w-[3rem] h-4")}</span>
                     </div>
                   )}
 
@@ -958,11 +1137,11 @@ export default function CartPage() {
                     <div className="text-right">
                       {hasDiscount && (
                         <div className="text-xs text-slate-400 line-through font-semibold leading-none mb-0.5">
-                          ₹{pricing.baseAmountINR}
+                          {renderPrice(formatPrice(pricing.baseAmountINR), "min-w-[3rem] h-3.5")}
                         </div>
                       )}
                       <div className="text-2xl font-black text-slate-900 leading-tight">
-                        ₹{payableAmountINR}
+                        {renderPrice(formatPrice(payableAmountINR), "min-w-[4.5rem] h-7")}
                       </div>
                     </div>
                   </div>
@@ -993,7 +1172,7 @@ export default function CartPage() {
                 <button
                   type="button"
                   onClick={handleProceedToPayment}
-                  disabled={!hasAcceptedTerms || loadingPayment || isCurrentPlan}
+                  disabled={!hasAcceptedTerms || loadingPayment || isCurrentPlan || detectingCurrency}
                   className={`w-full py-3.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider shadow-md transition-all flex items-center justify-center gap-2 ${isCurrentPlan
                       ? "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
                       : "bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 active:scale-[0.99] text-white cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1012,7 +1191,17 @@ export default function CartPage() {
                   ) : (
                     <>
                       <Lock size={15} />
-                      <span>Proceed to Payment • ₹{payableAmountINR}</span>
+                      <span>
+                        Proceed to Payment •{" "}
+                        {detectingCurrency ? (
+                          <span
+                            aria-hidden="true"
+                            className="inline-block w-12 h-3.5 rounded bg-white/40 blur-[3px] animate-pulse align-middle"
+                          />
+                        ) : (
+                          formatPrice(payableAmountINR)
+                        )}
+                      </span>
                     </>
                   )}
                 </button>

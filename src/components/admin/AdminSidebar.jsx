@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import CSLogo from "../../Assets/CSlogo.png";
+import { SUBMISSIONS_ADMIN_EMAILS } from "../../config/adminAccess";
 
 const navGroups = [
   {
@@ -25,13 +26,6 @@ const navGroups = [
     items: [
       { id: "users-crm", label: "User Directory CRM", icon: Users, tone: "text-teal-400" },
       { id: "resume-extraction", label: "Resume Extraction", icon: FileCheck2, tone: "text-blue-400" },
-    ],
-  },
-  {
-    label: "Programs",
-    items: [
-      { id: "submissions", label: "Fellowship Submissions", icon: GraduationCap, tone: "text-violet-400" },
-      { id: "partner-submissions", label: "Partner Submissions", icon: Briefcase, tone: "text-amber-400" },
     ],
   },
   {
@@ -171,8 +165,21 @@ export default function AdminSidebar({
             </div>
           </div>
 
-          {/* Return to Candidate Dashboard Link */}
-          <div className="mt-4">
+          {/* Navigation Links */}
+          <div className="mt-4 space-y-2.5">
+            {SUBMISSIONS_ADMIN_EMAILS.includes((userEmail || "").toLowerCase().trim()) && (
+              <Link
+                to="/admin-submissions"
+                className="flex w-full items-center justify-between gap-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] p-3 text-left hover:bg-amber-500/10 transition"
+              >
+                <div className="flex items-center gap-2">
+                  <GraduationCap size={15} className="text-amber-400" />
+                  <span className="text-xs font-bold text-white">Admin Submissions</span>
+                </div>
+                <ExternalLink size={13} className="text-amber-400" />
+              </Link>
+            )}
+
             <Link
               to="/dashboard"
               className="flex w-full items-center justify-between gap-2 rounded-xl border border-teal-500/20 bg-teal-500/[0.06] p-3 text-left hover:bg-teal-500/10 transition"
