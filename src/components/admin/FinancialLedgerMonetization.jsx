@@ -108,7 +108,8 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
       "Customer Phone",
       "Product / Plan",
       "Amount (INR)",
-      "Currency",
+      "Paid Currency",
+      "Paid Amount",
       "Payment Status",
       "Gateway Reference"
     ];
@@ -120,8 +121,9 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
       `"${tx.customerEmail || ""}"`,
       `"${tx.customerPhone || ""}"`,
       `"${tx.item || ""}"`,
-      tx.amount || 0,
-      `"INR"`,
+      tx.amount !== null && tx.amount !== undefined ? tx.amount : "",
+      `"${(tx.paidCurrency || tx.currency || "INR").toUpperCase()}"`,
+      tx.paidAmount !== null && tx.paidAmount !== undefined ? tx.paidAmount : tx.amount || 0,
       `"${tx.status || "Captured"}"`,
       `"${tx.gatewayRef || ""}"`
     ]);
@@ -511,11 +513,33 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                         </div>
                       </td>
 
-                      {/* Amount */}
+                      {/* Amount (always in INR, with paid currency badge) */}
                       <td className="whitespace-nowrap px-4 py-4 text-right">
-                        <span className="text-sm font-bold tabular-nums text-slate-900">
-                          ₹{Number(tx.amount || 0).toLocaleString("en-IN")}
-                        </span>
+                        {(() => {
+                          const paidCurr = (tx.paidCurrency || tx.currency || "INR").toUpperCase();
+                          const hasInr = tx.amount !== null && tx.amount !== undefined;
+                          const inrFormatted = hasInr
+                            ? Number(tx.amount).toLocaleString("en-IN", {
+                                maximumFractionDigits: 2,
+                              })
+                            : null;
+                          return (
+                            <div className="flex flex-col items-end gap-1">
+                              <span className="text-sm font-bold tabular-nums text-slate-900">
+                                {hasInr ? `₹${inrFormatted}` : "Pending INR"}
+                              </span>
+                              {paidCurr === "USD" ? (
+                                <span className="inline-flex items-center rounded-md border border-blue-200 bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700">
+                                  Paid ${Number(tx.paidAmount ?? 1).toLocaleString("en-US", { maximumFractionDigits: 2 })} USD
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500">
+                                  INR
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </td>
 
                       {/* Status */}
@@ -530,6 +554,14 @@ export default function FinancialLedgerMonetization({ adminEmail }) {
                         <details>
                           <summary className="cursor-pointer whitespace-nowrap rounded text-xs font-semibold text-teal-700 hover:text-teal-900 focus-visible:outline-teal-600">References</summary>
                           <dl className="mt-2 max-w-44 space-y-2">
+                            {tx.razorpayFeeInr !== null && tx.razorpayFeeInr !== undefined && (
+                              <div>
+                                <dt className="font-semibold text-slate-600">Razorpay fee</dt>
+                                <dd className="font-mono text-slate-700">
+                                  ₹{Number(tx.razorpayFeeInr).toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+                                </dd>
+                              </div>
+                            )}
                             {[["Transaction ID", tx.id], ["Gateway reference", tx.gatewayRef]].filter(([, value]) => value).map(([label, value]) => (
                               <div key={label}>
                                 <dt className="font-semibold text-slate-600">{label}</dt>
